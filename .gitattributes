@@ -1,0 +1,9 @@
+*.stl binary
+*.FCStd binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.step text=auto
+*.stp text=auto
+*.dxf text=auto

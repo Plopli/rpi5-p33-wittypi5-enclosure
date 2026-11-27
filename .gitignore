@@ -1,0 +1,14 @@
+*.FCBak
+*.FCStd1
+__pycache__/
+.venv/
+*.tmp
+Thumbs.db
+.DS_Store
+*.key
+*.private
+*.pem
+*secret*
+
+# Local hardware reference photos (contain EXIF/GPS metadata; do not publish)
+photos/
