@@ -1248,38 +1248,38 @@
       "name": "TPU_Foot_Single",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 261.5376,
-      "faces": 6,
-      "edges": 8,
+      "volume_mm3": 242.9912,
+      "faces": 7,
+      "edges": 10,
       "bbox": {
         "xmin": -5.0,
         "xmax": 5.0,
         "ymin": -5.0,
         "ymax": 5.0,
         "zmin": 0.0,
-        "zmax": 5.0,
+        "zmax": 3.8,
         "dx": 10.0,
         "dy": 10.0,
-        "dz": 5.0
+        "dz": 3.8
       }
     },
     {
       "name": "TPU_Feet_Plate_4x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 1046.1504,
-      "faces": 24,
-      "edges": 32,
+      "volume_mm3": 971.9648,
+      "faces": 28,
+      "edges": 40,
       "bbox": {
         "xmin": -5.0,
         "xmax": 19.0,
         "ymin": -5.0,
         "ymax": 19.0,
         "zmin": 0.0,
-        "zmax": 5.0,
+        "zmax": 3.8,
         "dx": 24.0,
         "dy": 24.0,
-        "dz": 5.0
+        "dz": 3.8
       }
     },
     {
