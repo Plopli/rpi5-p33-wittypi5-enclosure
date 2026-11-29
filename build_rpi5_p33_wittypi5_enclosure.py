@@ -159,7 +159,7 @@ FOOT_POSITIONS = [
 ]
 
 # Design assertions so tolerances cannot silently regress
-assert SOCK_BORE_R - PIN_R >= 0.45 - 1e-6, "Diametral clearance must be >= 0.90 mm"
+assert SOCK_BORE_R - PIN_R >= 0.25 - 1e-6, "Diametral clearance must be >= 0.50 mm"
 assert SOCK_DEPTH - PIN_ENGAGE >= 1.80 - 1e-6, "Axial socket headroom must be >= 1.80 mm"
 assert SOCK_DEPTH <= STANDOFF_H + 1e-6, "Base socket must not pierce Base floor"
 
@@ -602,14 +602,19 @@ def main() -> int:
     dual_docked = dock_dovetail_key_dual(key_dual, 68.00, Y_OUT_MAX, DT_BASE_STOP_Z, axis="y")
     doc.addObject("Part::Feature", "Dovetail_Key_Dual_Docked").Shape = dual_docked
 
-    # 6. TPU Feet + Quick-Print Fit-Test STLs
+    # 6. Snap-In Feet (95A TPU + Rigid PLA/PETG/ABS) + Quick-Print Fit-Test STLs
     doc.addObject("Part::Feature", "TPU_Foot_Single").Shape = foot_shp
     foot_plate = make_plate_grid(foot_shp, cols=2, rows=2, pitch_x=14.0, pitch_y=14.0)
     doc.addObject("Part::Feature", "TPU_Feet_Plate_4x").Shape = foot_plate
 
+    _, rigid_foot_shp = make_tpu_foot_and_cutter(0.0, 0.0, 0.0, floor_th=FLOOR_TH, rigid=True)
+    doc.addObject("Part::Feature", "Rigid_Foot_Single").Shape = rigid_foot_shp
+    rigid_foot_plate = make_plate_grid(rigid_foot_shp, cols=2, rows=2, pitch_x=14.0, pitch_y=14.0)
+    doc.addObject("Part::Feature", "Rigid_Feet_Plate_4x").Shape = rigid_foot_plate
+
     fit_coupon = make_pin_socket_test_coupon(
         bore_radii=(1.40, 1.50, 1.60),
-        pin_radii=(1.00, 1.05),
+        pin_radii=(1.00, 1.05, 1.10, 1.15, 1.20, 1.25),
         sock_depth=SOCK_DEPTH,
         pin_total_h=PI5_PCB_TH + PIN_ENGAGE,
     )
@@ -649,6 +654,7 @@ def main() -> int:
     export_stl(key_single_plate, str(stl_dir / "Dovetail_Keys_Single_Plate_3x.stl"))
     export_stl(key_dual_plate, str(stl_dir / "Dovetail_Keys_Dual_Plate_2x.stl"))
     export_stl(foot_plate, str(stl_dir / "TPU_Feet_Plate_4x.stl"))
+    export_stl(rigid_foot_plate, str(stl_dir / "Rigid_Feet_Plate_4x.stl"))
     export_stl(fit_coupon, str(stl_dir / "Pin_Socket_Fit_Test_Coupon.stl"))
     export_stl(example_stack_plate, str(stl_dir / "Example_Test_Set_Single_Stack.stl"))
 
@@ -731,9 +737,9 @@ def main() -> int:
     clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid", 0.25])
     clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid_Node2", 0.25])
     for idx in range(len(MOUNT_HOLES)):
-        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.40])
-        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.40])
-        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.40])
+        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.24])
+        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.24])
+        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.24])
         clearance_checks.append([docked_plug_names[idx], "Enclosure_Lid", 0.28])
     (out_dir / "verify_clearance.json").write_text(json.dumps(clearance_checks, indent=2), encoding="utf-8")
 

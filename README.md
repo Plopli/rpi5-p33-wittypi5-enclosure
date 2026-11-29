@@ -20,18 +20,18 @@ Parametric, support-free 3D-printable 3-tier enclosure (`Enclosure_Base` + `Encl
 
 ![Female-Base Stacking Column Section](renders/render_stacking_column_detail.png)
 
-## Pin & Female Socket Tolerances (`0.40 mm` FDM Nozzle)
+## Pin & Female Socket Tolerances (`0.40 mm` FDM Nozzle, Print-Verified)
 
-- **Male Pin:** `Ø2.10 mm` (`R = 1.05 mm`), root collar `Ø2.60 → 2.10 mm` (`0.35 mm`), tapered tip `Ø2.10 → 1.10 mm` over `1.20 mm`
-- **Female Socket Bore:** `Ø3.00 mm` (`R = 1.50 mm`) → **`+0.90 mm` nominal diametral clearance** to absorb FDM bore shrinkage & Z-seam bulge
-- **Socket Lead-In Funnel:** `Ø4.00 mm × 1.00 mm` (`45°`) to prevent first-layer elephant's foot snagging
+- **Male Pin:** **`Ø2.30 mm`** (`R = 1.15 mm`), root collar `Ø2.70 → 2.30 mm` (`0.35 mm`, `< Ø2.75 mm` M2.5 PCB hole), tapered tip `Ø2.30 → 1.10 mm` over `1.20 mm`
+- **Female Socket Bore:** **`Ø2.80 mm`** (`R = 1.40 mm`) → **`+0.50 mm` diametral (`0.25 mm` radial) slip-fit** (print-verified on v2 coupon)
+- **Socket Lead-In Funnel:** `Ø3.80 mm × 1.00 mm` (`45°`) to prevent first-layer elephant's foot snagging
 - **Axial Engagement:** `4.20 mm` pin depth inside `6.00 mm` blind bore (`+1.80 mm` axial headroom)
 
 ## Quick Fit-Test STLs ([enclosure-test-prints](https://github.com/Plopli/enclosure-test-prints) — Print First!)
 
 Before printing the full enclosure, print one of these ~8–15 minute test plates (also maintained in the standalone **[enclosure-test-prints](https://github.com/Plopli/enclosure-test-prints)** library) to confirm slip-fit engagement on your printer:
 
-- `stl/Pin_Socket_Fit_Test_Coupon.stl` ([`Pin_Socket_Fit_Test_Coupon.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Pin_Socket_Fit_Test_Coupon.stl)) — Marked block with 3 female bores (`Ø2.80 / 3.00 / 3.20 mm`) + 2 test pins (`Ø2.00 / 2.10 mm`).
+- `stl/Pin_Socket_Fit_Test_Coupon.stl` ([`Pin_Socket_Fit_Test_Coupon.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Pin_Socket_Fit_Test_Coupon.stl)) — Marked block with 3 female bores (`Ø2.80 / 3.00 / 3.20 mm`) + 6 test pins (`Ø2.00 – Ø2.50 mm`).
 - `stl/Example_Test_Set_Single_Stack.stl` ([`Example_Test_Set_Single_Stack.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Example_Test_Set_Single_Stack.stl)) — Complete 1-column mating test (`1×` Base female pedestal block + `1×` `15.00 mm` stacking standoff + `1×` Locking Plug).
 - **Snap-In Feet Calibration (95A TPU & Rigid PLA/PETG/ABS):** [`Feet_Pocket_Test_Block.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Pocket_Test_Block.stl), [`Feet_Test_TPU_95A.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Test_TPU_95A.stl), and [`Feet_Test_Rigid_PLA_PETG_ABS.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Test_Rigid_PLA_PETG_ABS.stl).
 
@@ -39,7 +39,7 @@ Before printing the full enclosure, print one of these ~8–15 minute test plate
 
 | STL File | Orientation | Material | Notes |
 | :--- | :--- | :--- | :--- |
-| `stl/Enclosure_Base.stl` | Upright (floor down) | PETG / ABS / ASA | Zero supports |
+| `stl/Enclosure_Base.stl` | Upright (floor down) | PETG / ABS / ASA | Zero supports; 4× `Ø5.20 mm` through-floor snap-foot bores |
 | `stl/Enclosure_Mid.stl` | Lower flange (`Z=0`) down | PETG / ABS / ASA | Zero supports |
 | `stl/Enclosure_Lid_PrintOrientation.stl` | Inverted (roof down) | PETG / ABS / ASA | Zero supports |
 | `stl/Standoffs_20mm_Plate_4x.stl` | Female socket down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
@@ -47,7 +47,8 @@ Before printing the full enclosure, print one of these ~8–15 minute test plate
 | `stl/Locking_Plugs_Plate_4x.stl` | Flat cap down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
 | `stl/Dovetail_Keys_Single_Plate_3x.stl` | Flat on back face | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
 | `stl/Dovetail_Keys_Dual_Plate_2x.stl` | Vertical / back face | PETG / ABS / ASA | Optional 2-node cluster bridging |
-| `stl/TPU_Feet_Plate_4x.stl` | Flat pad down | 95A TPU | Snap-in feet (corrected `0.80 mm` peg; rigid PLA/PETG/ABS variants in [enclosure-test-prints](https://github.com/Plopli/enclosure-test-prints)) |
+| `stl/TPU_Feet_Plate_4x.stl` | Flat pad down | 95A TPU | Barbed through-floor snap feet (`Ø4.80 mm` neck in `Ø5.20 mm` bore) |
+| `stl/Rigid_Feet_Plate_4x.stl` | Flat pad down | PLA / PETG / ABS / ASA | Print-verified split-prong through-floor snap clips (`Ø4.70 mm` neck, `1.10 mm` kerf) |
 
 ## Verification Summary
 
@@ -56,7 +57,7 @@ Verified via `verify_enclosure.py check` (`verification_report.json`):
 - **Boolean Collisions:** `0` (across all Node-1/Node-2 shells, boards, docked standoffs, locking plugs, and dovetail keys)
 - **Blocked Ports / Vents:** `0` (all 12 I/O ports + 26 ventilation corridors)
 - **Bed-Adhesion Flatness:** `Base.ZMin = 0.0000 mm`, `Lid.ZMax = 64.2000 mm`
-- **Clearance Checks:** Dovetail flanks `0.2600 mm` (`≥ 0.25 mm`); pin-to-socket radial `0.4500 mm` (`≥ 0.40 mm`); Lid clamping bosses `0.3000 mm` (`≥ 0.28 mm`)
+- **Clearance Checks:** Dovetail flanks `0.2600 mm` (`≥ 0.25 mm`); pin-to-socket radial `0.2500 mm` (`≥ 0.24 mm`); Lid clamping bosses `0.3000 mm` (`≥ 0.28 mm`)
 - **Base Floor Integrity:** `0.0000 mm³` missing beneath all 4 female sockets
 
 ## Regenerate & Verify

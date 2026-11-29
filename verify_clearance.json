@@ -42,17 +42,17 @@
   [
     "Standoff_T1_Docked_0",
     "Enclosure_Base",
-    0.4
+    0.24
   ],
   [
     "Standoff_T2_Docked_0",
     "Standoff_T1_Docked_0",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_0",
     "Standoff_T2_Docked_0",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_0",
@@ -62,17 +62,17 @@
   [
     "Standoff_T1_Docked_1",
     "Enclosure_Base",
-    0.4
+    0.24
   ],
   [
     "Standoff_T2_Docked_1",
     "Standoff_T1_Docked_1",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_1",
     "Standoff_T2_Docked_1",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_1",
@@ -82,17 +82,17 @@
   [
     "Standoff_T1_Docked_2",
     "Enclosure_Base",
-    0.4
+    0.24
   ],
   [
     "Standoff_T2_Docked_2",
     "Standoff_T1_Docked_2",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_2",
     "Standoff_T2_Docked_2",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_2",
@@ -102,17 +102,17 @@
   [
     "Standoff_T1_Docked_3",
     "Enclosure_Base",
-    0.4
+    0.24
   ],
   [
     "Standoff_T2_Docked_3",
     "Standoff_T1_Docked_3",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_3",
     "Standoff_T2_Docked_3",
-    0.4
+    0.24
   ],
   [
     "Locking_Plug_Docked_3",
