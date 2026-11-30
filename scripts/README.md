@@ -7,8 +7,8 @@ Shared FreeCAD 1.0+ parametric primitives, headless script runner, geometry/coll
 | Script | Purpose |
 | :--- | :--- |
 | `freecad_runner.py` | Cross-platform headless FreeCAD Python locator (`Windows` / `macOS` / `Linux`, `FREECAD_PYTHON` override) and script dispatcher |
-| `enclosure_primitives.py` | Parametric FreeCAD `Part` builders (rounded shells, female pedestals, stacking standoffs, locking plugs, dovetail wings/keys, SMA D-holes, button plungers, TPU/rigid feet, calibration coupons) |
-| `verify_enclosure.py` | Automated manifold, boolean collision (`0.000 mm³`), port/vent corridor penetration, bed-adhesion flatness, minimum clearance, and floor/post integrity checker |
+| `enclosure_primitives.py` | Parametric FreeCAD `Part` builders (rounded shells, female pedestals, stacking standoffs, locking plugs, dovetail wings/keys, SMA D-holes, button plungers, TPU/rigid feet, calibration coupons) and paired `export_printable_part` / `export_step` / `export_assembly_step` exporters |
+| `verify_enclosure.py` | Automated manifold, boolean collision (`0.000 mm³`), port/vent corridor penetration, bed-adhesion flatness, minimum clearance, floor/post integrity, and `--stl-dir` / `--step-dir` parity checker |
 | `render_views.py` | Multi-angle Lambertian-shaded 3D PNG renderer (`exploded`, `single`, `front`, `side`, `rear`, `top`, `cluster`) |
 
 ## Prerequisites
@@ -41,6 +41,13 @@ git subtree add --prefix=scripts https://github.com/Plopli/enclosure-cad-tools.g
 # Pull updates later
 git subtree pull --prefix=scripts https://github.com/Plopli/enclosure-cad-tools.git main --squash
 ```
+
+## Used By (Enclosure Repositories)
+
+- [Plopli/rpi5-p33-monitor-mount-enclosure](https://github.com/Plopli/rpi5-p33-monitor-mount-enclosure) — Raspberry Pi 5 + 52Pi P33 (EP-0241) Monitor-Mount Enclosure (BenQ PD2720U VESA 100×100 twin-rail cradle)
+- [Plopli/rpi5-p33-wittypi5-enclosure](https://github.com/Plopli/rpi5-p33-wittypi5-enclosure) — Raspberry Pi 5 + 52Pi P33 + UUGear Witty Pi 5 3-tier enclosure
+- [Plopli/bpi-r4-enclosure](https://github.com/Plopli/bpi-r4-enclosure) — Banana Pi BPI-R4 (Main V1.1) 2-tier enclosure
+- [Plopli/enclosure-test-prints](https://github.com/Plopli/enclosure-test-prints) — Support-free FDM pin/socket, rabbet, dovetail, feet, and VESA fit-test calibration library
 
 ## License & Support
 

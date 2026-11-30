@@ -47,7 +47,8 @@ from enclosure_primitives import (  # noqa: E402
     dock_dovetail_key_single,
     dock_locking_plug,
     dock_stacking_standoff,
-    export_stl,
+    export_assembly_step,
+    export_printable_part,
     make_dovetail_key_dual,
     make_dovetail_key_single,
     make_dovetail_wing,
@@ -629,34 +630,45 @@ def main() -> int:
     doc.saveAs(str(fcstd_path))
 
     step_path = out_dir / "RPi5_P33_WittyPi5_Enclosure_Assembly.step"
-    Part.export([obj_base, obj_mid, obj_lid, doc.getObject("Standoff_T1_Single"),
-                 doc.getObject("Standoff_T2_Single"), doc.getObject("Locking_Plug_Single"),
-                 doc.getObject("Dovetail_Key_Single")], str(step_path))
+    export_assembly_step(
+        [
+            obj_base,
+            obj_mid,
+            obj_lid,
+            doc.getObject("Standoff_T1_Single"),
+            doc.getObject("Standoff_T2_Single"),
+            doc.getObject("Locking_Plug_Single"),
+            doc.getObject("Dovetail_Key_Single"),
+        ],
+        step_path,
+    )
 
-    # Export print-oriented STLs (all resting flat on Z = 0.00)
+    # Export print-oriented STLs + STEPs (all resting flat on Z = 0.00)
     stl_dir = out_dir / "stl"
+    step_dir = out_dir / "step"
     stl_dir.mkdir(parents=True, exist_ok=True)
+    step_dir.mkdir(parents=True, exist_ok=True)
 
-    export_stl(base_shp, str(stl_dir / "Enclosure_Base.stl"))
+    export_printable_part(base_shp, stl_dir, step_dir, "Enclosure_Base")
 
     mid_print = mid_shp.copy()
     mid_print.translate(FreeCAD.Vector(0.0, 0.0, -PARTING_Z1))
-    export_stl(mid_print, str(stl_dir / "Enclosure_Mid.stl"))
+    export_printable_part(mid_print, stl_dir, step_dir, "Enclosure_Mid")
 
     lid_print = lid_shp.copy()
     lid_print.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 180.0)
     lid_print.translate(FreeCAD.Vector(0.0, Y_OUT_MAX + Y_OUT_MIN, Z_LID_OUT))
-    export_stl(lid_print, str(stl_dir / "Enclosure_Lid_PrintOrientation.stl"))
+    export_printable_part(lid_print, stl_dir, step_dir, "Enclosure_Lid_PrintOrientation")
 
-    export_stl(st1_plate, str(stl_dir / "Standoffs_20mm_Plate_4x.stl"))
-    export_stl(st2_plate, str(stl_dir / "Standoffs_15mm_Plate_4x.stl"))
-    export_stl(plug_plate, str(stl_dir / "Locking_Plugs_Plate_4x.stl"))
-    export_stl(key_single_plate, str(stl_dir / "Dovetail_Keys_Single_Plate_3x.stl"))
-    export_stl(key_dual_plate, str(stl_dir / "Dovetail_Keys_Dual_Plate_2x.stl"))
-    export_stl(foot_plate, str(stl_dir / "TPU_Feet_Plate_4x.stl"))
-    export_stl(rigid_foot_plate, str(stl_dir / "Rigid_Feet_Plate_4x.stl"))
-    export_stl(fit_coupon, str(stl_dir / "Pin_Socket_Fit_Test_Coupon.stl"))
-    export_stl(example_stack_plate, str(stl_dir / "Example_Test_Set_Single_Stack.stl"))
+    export_printable_part(st1_plate, stl_dir, step_dir, "Standoffs_20mm_Plate_4x")
+    export_printable_part(st2_plate, stl_dir, step_dir, "Standoffs_15mm_Plate_4x")
+    export_printable_part(plug_plate, stl_dir, step_dir, "Locking_Plugs_Plate_4x")
+    export_printable_part(key_single_plate, stl_dir, step_dir, "Dovetail_Keys_Single_Plate_3x")
+    export_printable_part(key_dual_plate, stl_dir, step_dir, "Dovetail_Keys_Dual_Plate_2x")
+    export_printable_part(foot_plate, stl_dir, step_dir, "TPU_Feet_Plate_4x")
+    export_printable_part(rigid_foot_plate, stl_dir, step_dir, "Rigid_Feet_Plate_4x")
+    export_printable_part(fit_coupon, stl_dir, step_dir, "Pin_Socket_Fit_Test_Coupon")
+    export_printable_part(example_stack_plate, stl_dir, step_dir, "Example_Test_Set_Single_Stack")
 
     # Write verification specs: pairs, ports/vents, min-clearance, post-integrity
     pairs = [
@@ -753,6 +765,7 @@ def main() -> int:
     print(f"Generated FCStd: {fcstd_path}")
     print(f"Generated STEP:  {step_path}")
     print(f"Exported STLs:   {stl_dir}")
+    print(f"Exported STEPs:  {step_dir}")
     FreeCAD.closeDocument(doc.Name)
     return 0
 

@@ -35,20 +35,24 @@ Before printing the full enclosure, print one of these ~8–15 minute test plate
 - `stl/Example_Test_Set_Single_Stack.stl` ([`Example_Test_Set_Single_Stack.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Example_Test_Set_Single_Stack.stl)) — Complete 1-column mating test (`1×` Base female pedestal block + `1×` `15.00 mm` stacking standoff + `1×` Locking Plug).
 - **Snap-In Feet Calibration (95A TPU & Rigid PLA/PETG/ABS):** [`Feet_Pocket_Test_Block.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Pocket_Test_Block.stl), [`Feet_Test_TPU_95A.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Test_TPU_95A.stl), and [`Feet_Test_Rigid_PLA_PETG_ABS.stl`](https://github.com/Plopli/enclosure-test-prints/blob/main/stl/Feet_Test_Rigid_PLA_PETG_ABS.stl).
 
-## Full STL Print Plates
+## Full Print Plates (`stl/` + `step/`)
 
-| STL File | Orientation | Material | Notes |
+All 12 printable plates rest flat at `Z = 0.00 mm` with zero supports required and export as paired `stl/<name>.stl` (`0.08 mm` mesh) and `step/<name>.step` (exact B-Rep, mm) files alongside the AP214 `RPi5_P33_WittyPi5_Enclosure_Assembly.step` reference:
+
+| Part Stem (`stl/<name>.stl` + `step/<name>.step`) | Orientation | Material | Notes |
 | :--- | :--- | :--- | :--- |
-| `stl/Enclosure_Base.stl` | Upright (floor down) | PETG / ABS / ASA | Zero supports; 4× `Ø5.20 mm` through-floor snap-foot bores |
-| `stl/Enclosure_Mid.stl` | Lower flange (`Z=0`) down | PETG / ABS / ASA | Zero supports |
-| `stl/Enclosure_Lid_PrintOrientation.stl` | Inverted (roof down) | PETG / ABS / ASA | Zero supports |
-| `stl/Standoffs_20mm_Plate_4x.stl` | Female socket down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
-| `stl/Standoffs_15mm_Plate_4x.stl` | Female socket down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
-| `stl/Locking_Plugs_Plate_4x.stl` | Flat cap down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
-| `stl/Dovetail_Keys_Single_Plate_3x.stl` | Flat on back face | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
-| `stl/Dovetail_Keys_Dual_Plate_2x.stl` | Vertical / back face | PETG / ABS / ASA | Optional 2-node cluster bridging |
-| `stl/TPU_Feet_Plate_4x.stl` | Flat pad down | 95A TPU | Barbed through-floor snap feet (`Ø4.80 mm` neck in `Ø5.20 mm` bore) |
-| `stl/Rigid_Feet_Plate_4x.stl` | Flat pad down | PLA / PETG / ABS / ASA | Print-verified split-prong through-floor snap clips (`Ø4.70 mm` neck, `1.10 mm` kerf) |
+| `Enclosure_Base` | Upright (floor down) | PETG / ABS / ASA | Zero supports; 4× `Ø5.20 mm` through-floor snap-foot bores |
+| `Enclosure_Mid` | Lower flange (`Z=0`) down | PETG / ABS / ASA | Zero supports |
+| `Enclosure_Lid_PrintOrientation` | Inverted (roof down) | PETG / ABS / ASA | Zero supports |
+| `Standoffs_20mm_Plate_4x` | Female socket down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
+| `Standoffs_15mm_Plate_4x` | Female socket down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
+| `Locking_Plugs_Plate_4x` | Flat cap down | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
+| `Dovetail_Keys_Single_Plate_3x` | Flat on back face | PETG / ABS / ASA | `0.12 – 0.16 mm` layers |
+| `Dovetail_Keys_Dual_Plate_2x` | Vertical / back face | PETG / ABS / ASA | Optional 2-node cluster bridging |
+| `TPU_Feet_Plate_4x` | Flat pad down | 95A TPU | Barbed through-floor snap feet (`Ø4.80 mm` neck in `Ø5.20 mm` bore) |
+| `Rigid_Feet_Plate_4x` | Flat pad down | PLA / PETG / ABS / ASA | Print-verified split-prong through-floor snap clips (`Ø4.70 mm` neck, `1.10 mm` kerf) |
+| `Pin_Socket_Fit_Test_Coupon` | Flat down | PETG / ABS / ASA | Marked 3-bore / 6-pin fit-test coupon |
+| `Example_Test_Set_Single_Stack` | Flat down | PETG / ABS / ASA | 1-column Female-Base stacking calibration plate |
 
 ## Verification Summary
 
@@ -59,6 +63,7 @@ Verified via `verify_enclosure.py check` (`verification_report.json`):
 - **Bed-Adhesion Flatness:** `Base.ZMin = 0.0000 mm`, `Lid.ZMax = 64.2000 mm`
 - **Clearance Checks:** Dovetail flanks `0.2600 mm` (`≥ 0.25 mm`); pin-to-socket radial `0.2500 mm` (`≥ 0.24 mm`); Lid clamping bosses `0.3000 mm` (`≥ 0.28 mm`)
 - **Base Floor Integrity:** `0.0000 mm³` missing beneath all 4 female sockets
+- **STL ↔ STEP Parity:** `12/12` paired `stl/` + `step/` files (`isValid() = true`, `Volume > 0`, bounding-box delta `≤ 0.05 mm` across all plates)
 
 ## Regenerate & Verify
 
@@ -72,6 +77,7 @@ python scripts/freecad_runner.py run --script scripts/verify_enclosure.py -- che
   --ports-spec verify_ports.json \
   --min-clearance-json verify_clearance.json \
   --post-integrity-json verify_post_integrity.json \
+  --stl-dir stl --step-dir step \
   --base-zmin 0.0 --lid-zmax 64.2 \
   --output verification_report.json
 python scripts/freecad_runner.py run --script scripts/render_views.py -- render \

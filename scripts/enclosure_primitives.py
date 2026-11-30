@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
+from typing import Any, Sequence
+
 import FreeCAD
 import Mesh
 import Part
@@ -588,12 +591,81 @@ def make_plate_grid(
     return combined
 
 
-def export_stl(shape: Part.Shape, path: str, deflection: float = 0.08) -> int:
+def _strip_cad_suffix(name: str) -> str:
+    """Strip a single trailing .stl, .step, or .stp suffix without altering version dots."""
+    lower = name.lower()
+    for ext in (".stl", ".step", ".stp"):
+        if lower.endswith(ext):
+            return name[: -len(ext)]
+    return name
+
+
+def export_stl(shape: Part.Shape, path: str | os.PathLike[str], deflection: float = 0.08) -> int:
     """Tessellate `shape` and write binary/ASCII STL, returning byte size."""
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     mesh = Mesh.Mesh()
     mesh.addFacets(shape.tessellate(deflection))
-    mesh.write(path)
-    return os.path.getsize(path)
+    mesh.write(str(dest))
+    return os.path.getsize(dest)
+
+
+def export_step(shape: Part.Shape, path: str | os.PathLike[str]) -> int:
+    """Export exact B-Rep `shape` to a STEP file (units in mm), returning byte size."""
+    if shape.isNull():
+        raise ValueError("Cannot export null shape to STEP.")
+    dest = Path(path).resolve()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    prev_cwd = os.getcwd()
+    try:
+        os.chdir(dest.parent)
+        shape.exportStep(dest.name)
+    finally:
+        os.chdir(prev_cwd)
+    return os.path.getsize(dest)
+
+
+def export_printable_part(
+    shape: Part.Shape,
+    stl_dir: str | os.PathLike[str],
+    step_dir: str | os.PathLike[str] | None = None,
+    name: str = "",
+    deflection: float = 0.08,
+) -> tuple[int, int]:
+    """Export paired `<name>.stl` and `<name>.step` from the exact same print-oriented shape."""
+    if shape.isNull():
+        raise ValueError("Cannot export null shape.")
+    stem = _strip_cad_suffix(name.strip())
+    if not stem:
+        raise ValueError("Part `name` must be a non-empty filename stem.")
+    if step_dir is None:
+        base_dir = Path(stl_dir)
+        stl_root = base_dir / "stl"
+        step_root = base_dir / "step"
+    else:
+        stl_root = Path(stl_dir)
+        step_root = Path(step_dir)
+    stl_bytes = export_stl(shape, stl_root / f"{stem}.stl", deflection=deflection)
+    step_bytes = export_step(shape, step_root / f"{stem}.step")
+    return stl_bytes, step_bytes
+
+
+def export_assembly_step(doc_objects: Sequence[Any], path: str | os.PathLike[str]) -> int:
+    """Export assembled FreeCAD document objects to AP214 STEP preserving labels and colors."""
+    objs = [obj for obj in doc_objects if obj is not None]
+    if not objs:
+        raise ValueError("Cannot export assembly STEP from empty object list.")
+    import Import
+
+    dest = Path(path).resolve()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    prev_cwd = os.getcwd()
+    try:
+        os.chdir(dest.parent)
+        Import.export(objs, dest.name)
+    finally:
+        os.chdir(prev_cwd)
+    return os.path.getsize(dest)
 
 
 def make_female_pedestal(

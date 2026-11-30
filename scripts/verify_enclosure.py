@@ -208,6 +208,101 @@ def _check_port_penetration(doc, ports_spec: list[dict], tol_mm: float = 0.001) 
     return results
 
 
+def _check_stl_step_parity(
+    stl_dir: Path,
+    step_dir: Path,
+    bbox_tol: float = 0.05,
+) -> tuple[list[dict], list[str]]:
+    """Verify 1-to-1 STL/STEP filename parity, valid B-Rep solids, and matching print-oriented bboxes."""
+    import Mesh
+
+    checks: list[dict] = []
+    failures: list[str] = []
+
+    if not stl_dir.is_dir():
+        msg = f"Missing STL directory: {stl_dir.name}"
+        return [{"name": stl_dir.name, "passed": False, "errors": [msg]}], [msg]
+    if not step_dir.is_dir():
+        msg = f"Missing STEP directory: {step_dir.name}"
+        return [{"name": step_dir.name, "passed": False, "errors": [msg]}], [msg]
+
+    stl_map = {p.stem: p for p in sorted(stl_dir.glob("*.stl"))}
+    step_map = {p.stem: p for p in sorted(step_dir.glob("*.step"))}
+    all_stems = sorted(set(stl_map) | set(step_map))
+    if not all_stems:
+        msg = "No .stl or .step files found in export directories"
+        return [{"name": "exports", "passed": False, "errors": [msg]}], [msg]
+
+    for stem in all_stems:
+        stl_path = stl_map.get(stem)
+        step_path = step_map.get(stem)
+        errors: list[str] = []
+        stl_bytes = stl_path.stat().st_size if stl_path and stl_path.is_file() else 0
+        step_bytes = step_path.stat().st_size if step_path and step_path.is_file() else 0
+
+        if stl_path is None:
+            errors.append("Missing paired .stl file")
+        elif stl_bytes <= 0:
+            errors.append("Empty .stl file (0 bytes)")
+
+        if step_path is None:
+            errors.append("Missing paired .step file")
+        elif step_bytes <= 0:
+            errors.append("Empty .step file (0 bytes)")
+
+        step_valid = False
+        step_vol = 0.0
+        stl_bbox: dict[str, float] | None = None
+        step_bbox: dict[str, float] | None = None
+        max_delta: float | None = None
+
+        if stl_path is not None and step_path is not None and stl_bytes > 0 and step_bytes > 0:
+            step_shp = Part.Shape()
+            step_shp.read(str(step_path))
+            stl_mesh = Mesh.Mesh(str(stl_path))
+
+            step_valid = bool(not step_shp.isNull() and step_shp.isValid())
+            step_vol = round(float(step_shp.Volume), 4) if not step_shp.isNull() else 0.0
+            if not step_valid:
+                errors.append("STEP shape is invalid")
+            if step_vol <= 0.0:
+                errors.append(f"STEP volume must be > 0 (got {step_vol})")
+
+            stl_bb = stl_mesh.BoundBox
+            step_bb = step_shp.BoundBox
+            stl_bbox = _bbox_dict(stl_bb)
+            step_bbox = _bbox_dict(step_bb)
+
+            deltas = [
+                abs(float(step_bb.XLength) - float(stl_bb.XLength)),
+                abs(float(step_bb.YLength) - float(stl_bb.YLength)),
+                abs(float(step_bb.ZLength) - float(stl_bb.ZLength)),
+                abs(float(step_bb.ZMin) - float(stl_bb.ZMin)),
+            ]
+            max_delta = round(max(deltas), 4)
+            if max_delta > bbox_tol:
+                errors.append(f"STL/STEP bbox delta {max_delta} mm > tolerance {bbox_tol} mm")
+
+        part_passed = not errors
+        if not part_passed:
+            failures.append(stem)
+
+        checks.append({
+            "name": stem,
+            "stl_bytes": stl_bytes,
+            "step_bytes": step_bytes,
+            "step_valid": step_valid,
+            "step_volume_mm3": step_vol,
+            "stl_bbox": stl_bbox,
+            "step_bbox": step_bbox,
+            "max_bbox_delta_mm": max_delta,
+            "passed": part_passed,
+            "errors": errors,
+        })
+
+    return checks, failures
+
+
 def _portable_fcstd_path(raw_fcstd: str, out_path: Path) -> str:
     """Return a relative/portable .FCStd path so reports never leak local user directories."""
     candidate = Path(raw_fcstd)
@@ -301,6 +396,15 @@ def cmd_check(args: argparse.Namespace) -> int:
                 f"{p['shell']}@({p['x']},{p['y']})" for p in post_checks if not p["passed"]
             ]
 
+        step_parity_checks = []
+        step_parity_failures = []
+        if args.stl_dir or args.step_dir:
+            stl_dir = Path(args.stl_dir).resolve() if args.stl_dir else Path(args.step_dir).resolve().parent / "stl"
+            step_dir = Path(args.step_dir).resolve() if args.step_dir else stl_dir.parent / "step"
+            step_parity_checks, step_parity_failures = _check_stl_step_parity(
+                stl_dir, step_dir, bbox_tol=args.bbox_tol
+            )
+
         passed = (
             not manifold_failures
             and not collisions
@@ -308,6 +412,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             and not flatness_failures
             and not clearance_failures
             and not post_failures
+            and not step_parity_failures
         )
         out_path = Path(args.output)
         report = {
@@ -323,6 +428,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             "clearance_checks": clearance_checks,
             "post_integrity_failures": post_failures,
             "post_integrity_checks": post_checks,
+            "step_parity_failures": step_parity_failures,
+            "step_parity_checks": step_parity_checks,
             "objects": records,
         }
 
@@ -335,7 +442,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             f"Verification {status}: {len(manifold_failures)} manifold errors, "
             f"{len(collisions)} collisions, {len(port_failures)} blocked ports, "
             f"{len(flatness_failures)} flatness errors, {len(clearance_failures)} clearance errors, "
-            f"{len(post_failures)} post-integrity errors. Details: {out_path}"
+            f"{len(post_failures)} post-integrity errors, {len(step_parity_failures)} step-parity errors. "
+            f"Details: {out_path}"
         )
         return 0 if passed else 1
     finally:
@@ -363,6 +471,9 @@ def main() -> int:
     p_chk.add_argument("--lid-zmax", type=float, help="Expected exact Enclosure_Lid BoundBox.ZMax (mm).")
     p_chk.add_argument("--min-clearance-json", help="Optional JSON list of [objA, objB, min_mm] clearance checks.")
     p_chk.add_argument("--post-integrity-json", help="Optional JSON list of pedestal/boss integrity cylinders.")
+    p_chk.add_argument("--stl-dir", help="Optional directory containing exported printable .stl files.")
+    p_chk.add_argument("--step-dir", help="Optional directory containing exported printable .step files (defaults to sibling step/).")
+    p_chk.add_argument("--bbox-tol", type=float, default=0.05, help="Max allowed STL vs STEP bounding-box delta (mm).")
     p_chk.set_defaults(func=cmd_check)
 
     args = parser.parse_args()
