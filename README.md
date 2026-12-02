@@ -85,6 +85,10 @@ python scripts/freecad_runner.py run --script scripts/render_views.py -- render 
 python scripts/freecad_runner.py run --script render_stacking_detail.py
 ```
 
+## AI-Assisted Creation
+
+The artifacts in this repository (parametric CAD scripts, 3D models, STL/STEP exports, verification scripts, renders, and documentation) were created using AI — specifically **Antigravity** with **Gemini** — under human direction and review.
+
 ## License & Support
 
 Copyright © 2026 **Plopli**
