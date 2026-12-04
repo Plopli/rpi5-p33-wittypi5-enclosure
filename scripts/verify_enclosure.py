@@ -79,12 +79,18 @@ def _auto_collision_pairs(doc) -> list[tuple[str, str]]:
             pairs.append((a, b))
         for b in boards_n1:
             pairs.append((a, b))
-    # 2. All single docked parts (keys, spacers, plungers, plugs) against Node-1 shells and boards
+    # 2. All single docked parts (keys, spacers, plungers, plugs, locking pins) against Node-1 shells and boards
     for d in docked_single:
         for s in shells_n1:
             pairs.append((d, s))
         for b in boards_n1:
             pairs.append((d, b))
+    # 2b. Docked flush dovetail locking pins against docked single dovetail keys
+    docked_pins = [n for n in docked_single if "Dovetail_Locking_Pin" in n]
+    docked_keys = [n for n in docked_single if "Dovetail_Key" in n]
+    for p in docked_pins:
+        for k in docked_keys:
+            pairs.append((p, k))
     # 3. Node-2 cluster shells/boards & dual docked keys (when present)
     if shells_n2:
         for i, a in enumerate(shells_n2):
@@ -141,6 +147,43 @@ def _check_min_clearance(doc, entries: list[list]) -> list[dict]:
             "passed": dist >= min_mm - 1e-4,
         })
     return results
+
+
+def _check_conical_features(doc) -> tuple[list[dict], list[str]]:
+    """Verify conical engagement tips and entry funnels retain true `Part.Cone` B-Rep faces."""
+    checks: list[dict] = []
+    failures: list[str] = []
+    for obj in doc.Objects:
+        if not hasattr(obj, "Shape") or obj.Shape.isNull():
+            continue
+        name = obj.Name
+        if "Docked_Standoffs" in name:
+            # Combined compound container in monitor datum; individual objects carry the per-part checks
+            min_cones = 2
+        elif "Dovetail_Locking_Pin" in name or "Coupon_Tweezer_Pins" in name:
+            min_cones = 1
+        elif "Locking_Plug" in name:
+            min_cones = 1
+        elif "Standoff" in name or "Antenna_Riser" in name:
+            min_cones = 2
+        elif ("Dovetail_Key" in name and "Pinned" in name) or "Coupon_Dovetail_Key" in name:
+            min_cones = 1
+        elif name in ("Enclosure_Base", "Enclosure_Base_Node2", "Coupon_Dovetail_Socket_Set"):
+            min_cones = 1
+        else:
+            continue
+
+        cone_count = sum(1 for f in obj.Shape.Faces if isinstance(f.Surface, Part.Cone))
+        passed = cone_count >= min_cones
+        if not passed:
+            failures.append(f"{name}: {cone_count} Part.Cone faces < expected {min_cones}")
+        checks.append({
+            "object": name,
+            "cone_faces": cone_count,
+            "min_required": min_cones,
+            "passed": passed,
+        })
+    return checks, failures
 
 
 def _check_post_integrity(doc, specs: list[dict], tol_vol: float = 0.001) -> list[dict]:
@@ -405,6 +448,8 @@ def cmd_check(args: argparse.Namespace) -> int:
                 stl_dir, step_dir, bbox_tol=args.bbox_tol
             )
 
+        conical_checks, conical_failures = _check_conical_features(doc)
+
         passed = (
             not manifold_failures
             and not collisions
@@ -413,6 +458,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             and not clearance_failures
             and not post_failures
             and not step_parity_failures
+            and not conical_failures
         )
         out_path = Path(args.output)
         report = {
@@ -430,6 +476,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             "post_integrity_checks": post_checks,
             "step_parity_failures": step_parity_failures,
             "step_parity_checks": step_parity_checks,
+            "conical_feature_failures": conical_failures,
+            "conical_feature_checks": conical_checks,
             "objects": records,
         }
 
@@ -442,8 +490,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             f"Verification {status}: {len(manifold_failures)} manifold errors, "
             f"{len(collisions)} collisions, {len(port_failures)} blocked ports, "
             f"{len(flatness_failures)} flatness errors, {len(clearance_failures)} clearance errors, "
-            f"{len(post_failures)} post-integrity errors, {len(step_parity_failures)} step-parity errors. "
-            f"Details: {out_path}"
+            f"{len(post_failures)} post-integrity errors, {len(step_parity_failures)} step-parity errors, "
+            f"{len(conical_failures)} conical-feature errors. Details: {out_path}"
         )
         return 0 if passed else 1
     finally:

@@ -286,78 +286,78 @@
     {
       "object_a": "Dovetail_Key_Docked_YP0",
       "object_b": "Enclosure_Mid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Docked_YP0",
       "object_b": "Enclosure_Lid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Docked_YP1",
       "object_b": "Enclosure_Mid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Docked_YP1",
       "object_b": "Enclosure_Lid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Docked_YM0",
       "object_b": "Enclosure_Mid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Docked_YM0",
       "object_b": "Enclosure_Lid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Dual_Docked",
       "object_b": "Enclosure_Mid",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Dovetail_Key_Dual_Docked",
       "object_b": "Enclosure_Mid_Node2",
-      "min_required_mm": 0.25,
-      "actual_distance_mm": 0.26,
+      "min_required_mm": 0.07,
+      "actual_distance_mm": 0.0743,
       "passed": true
     },
     {
       "object_a": "Standoff_T1_Docked_0",
       "object_b": "Enclosure_Base",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Standoff_T2_Docked_0",
       "object_b": "Standoff_T1_Docked_0",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Locking_Plug_Docked_0",
       "object_b": "Standoff_T2_Docked_0",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
@@ -370,22 +370,22 @@
     {
       "object_a": "Standoff_T1_Docked_1",
       "object_b": "Enclosure_Base",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Standoff_T2_Docked_1",
       "object_b": "Standoff_T1_Docked_1",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Locking_Plug_Docked_1",
       "object_b": "Standoff_T2_Docked_1",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
@@ -398,22 +398,22 @@
     {
       "object_a": "Standoff_T1_Docked_2",
       "object_b": "Enclosure_Base",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Standoff_T2_Docked_2",
       "object_b": "Standoff_T1_Docked_2",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Locking_Plug_Docked_2",
       "object_b": "Standoff_T2_Docked_2",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
@@ -426,22 +426,22 @@
     {
       "object_a": "Standoff_T1_Docked_3",
       "object_b": "Enclosure_Base",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Standoff_T2_Docked_3",
       "object_b": "Standoff_T1_Docked_3",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
       "object_a": "Locking_Plug_Docked_3",
       "object_b": "Standoff_T2_Docked_3",
-      "min_required_mm": 0.24,
-      "actual_distance_mm": 0.25,
+      "min_required_mm": 0.09,
+      "actual_distance_mm": 0.1,
       "passed": true
     },
     {
@@ -488,28 +488,28 @@
     {
       "name": "Dovetail_Keys_Dual_Plate_2x",
       "stl_bytes": 6084,
-      "step_bytes": 54969,
+      "step_bytes": 54952,
       "step_valid": true,
-      "step_volume_mm3": 10356.5556,
+      "step_volume_mm3": 10820.7796,
       "stl_bbox": {
-        "xmin": -5.6,
-        "xmax": 21.6,
+        "xmin": -5.8,
+        "xmax": 21.8,
         "ymin": 0.3,
         "ymax": 9.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 27.2,
+        "dx": 27.6,
         "dy": 9.4,
         "dz": 61.8
       },
       "step_bbox": {
-        "xmin": -5.6,
-        "xmax": 21.6,
+        "xmin": -5.8,
+        "xmax": 21.8,
         "ymin": 0.3,
         "ymax": 9.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 27.2,
+        "dx": 27.6,
         "dy": 9.4,
         "dz": 61.8
       },
@@ -520,28 +520,28 @@
     {
       "name": "Dovetail_Keys_Single_Plate_3x",
       "stl_bytes": 5484,
-      "step_bytes": 47956,
+      "step_bytes": 47935,
       "step_valid": true,
-      "step_volume_mm3": 7257.8179,
+      "step_volume_mm3": 7559.5939,
       "stl_bbox": {
-        "xmin": -5.6,
-        "xmax": 37.6,
+        "xmin": -5.8,
+        "xmax": 37.8,
         "ymin": 0.3,
         "ymax": 4.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 43.2,
+        "dx": 43.6,
         "dy": 4.4,
         "dz": 61.8
       },
       "step_bbox": {
-        "xmin": -5.6,
-        "xmax": 37.6,
+        "xmin": -5.8,
+        "xmax": 37.8,
         "ymin": 0.3,
         "ymax": 4.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 43.2,
+        "dx": 43.6,
         "dy": 4.4,
         "dz": 61.8
       },
@@ -647,10 +647,10 @@
     },
     {
       "name": "Example_Test_Set_Single_Stack",
-      "stl_bytes": 403484,
-      "step_bytes": 26183,
+      "stl_bytes": 378284,
+      "step_bytes": 26175,
       "step_valid": true,
-      "step_volume_mm3": 1109.5319,
+      "step_volume_mm3": 1122.1968,
       "stl_bbox": {
         "xmin": 0.0,
         "xmax": 36.8,
@@ -679,10 +679,10 @@
     },
     {
       "name": "Locking_Plugs_Plate_4x",
-      "stl_bytes": 478084,
-      "step_bytes": 24252,
+      "stl_bytes": 427684,
+      "step_bytes": 24236,
       "step_valid": true,
-      "step_volume_mm3": 284.244,
+      "step_volume_mm3": 309.5738,
       "stl_bbox": {
         "xmin": -2.8,
         "xmax": 14.8,
@@ -711,29 +711,29 @@
     },
     {
       "name": "Pin_Socket_Fit_Test_Coupon",
-      "stl_bytes": 894884,
-      "step_bytes": 203520,
+      "stl_bytes": 1012984,
+      "step_bytes": 250534,
       "step_valid": true,
-      "step_volume_mm3": 5863.5056,
+      "step_volume_mm3": 5947.8837,
       "stl_bbox": {
         "xmin": 0.0,
-        "xmax": 49.7,
+        "xmax": 58.2,
         "ymin": -13.1991,
         "ymax": 16.0,
         "zmin": 0.0,
         "zmax": 7.6,
-        "dx": 49.7,
+        "dx": 58.2,
         "dy": 29.1991,
         "dz": 7.6
       },
       "step_bbox": {
         "xmin": 0.0,
-        "xmax": 49.7,
+        "xmax": 58.2,
         "ymin": -13.2,
         "ymax": 16.0,
         "zmin": 0.0,
         "zmax": 7.6,
-        "dx": 49.7,
+        "dx": 58.2,
         "dy": 29.2,
         "dz": 7.6
       },
@@ -775,10 +775,10 @@
     },
     {
       "name": "Standoffs_15mm_Plate_4x",
-      "stl_bytes": 704884,
-      "step_bytes": 35116,
+      "stl_bytes": 654484,
+      "step_bytes": 35100,
       "step_valid": true,
-      "step_volume_mm3": 1627.9943,
+      "step_volume_mm3": 1653.3241,
       "stl_bbox": {
         "xmin": -3.0,
         "xmax": 15.0,
@@ -807,10 +807,10 @@
     },
     {
       "name": "Standoffs_20mm_Plate_4x",
-      "stl_bytes": 704884,
-      "step_bytes": 35116,
+      "stl_bytes": 654484,
+      "step_bytes": 35100,
       "step_valid": true,
-      "step_volume_mm3": 2191.819,
+      "step_volume_mm3": 2216.6871,
       "stl_bbox": {
         "xmin": -3.0,
         "xmax": 15.0,
@@ -868,6 +868,129 @@
       "max_bbox_delta_mm": 0.0031,
       "passed": true,
       "errors": []
+    }
+  ],
+  "conical_feature_failures": [],
+  "conical_feature_checks": [
+    {
+      "object": "Enclosure_Base",
+      "cone_faces": 16,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T1_Single",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T2_Single",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plug_Single",
+      "cone_faces": 2,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoffs_20mm_Plate_4x",
+      "cone_faces": 12,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoffs_15mm_Plate_4x",
+      "cone_faces": 12,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plugs_Plate_4x",
+      "cone_faces": 8,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T1_Docked_0",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T2_Docked_0",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plug_Docked_0",
+      "cone_faces": 2,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T1_Docked_1",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T2_Docked_1",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plug_Docked_1",
+      "cone_faces": 2,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T1_Docked_2",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T2_Docked_2",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plug_Docked_2",
+      "cone_faces": 2,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T1_Docked_3",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Standoff_T2_Docked_3",
+      "cone_faces": 3,
+      "min_required": 2,
+      "passed": true
+    },
+    {
+      "object": "Locking_Plug_Docked_3",
+      "cone_faces": 2,
+      "min_required": 1,
+      "passed": true
+    },
+    {
+      "object": "Enclosure_Base_Node2",
+      "cone_faces": 16,
+      "min_required": 1,
+      "passed": true
     }
   ],
   "objects": [
@@ -1008,7 +1131,7 @@
       "name": "Standoff_T1_Single",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 547.9548,
+      "volume_mm3": 554.1718,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1027,7 +1150,7 @@
       "name": "Standoff_T2_Single",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 406.9986,
+      "volume_mm3": 413.331,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1046,7 +1169,7 @@
       "name": "Locking_Plug_Single",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 71.061,
+      "volume_mm3": 77.3935,
       "faces": 7,
       "edges": 10,
       "bbox": {
@@ -1065,7 +1188,7 @@
       "name": "Standoffs_20mm_Plate_4x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 2191.819,
+      "volume_mm3": 2216.6871,
       "faces": 40,
       "edges": 60,
       "bbox": {
@@ -1084,7 +1207,7 @@
       "name": "Standoffs_15mm_Plate_4x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 1627.9943,
+      "volume_mm3": 1653.3241,
       "faces": 40,
       "edges": 60,
       "bbox": {
@@ -1103,7 +1226,7 @@
       "name": "Locking_Plugs_Plate_4x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 284.244,
+      "volume_mm3": 309.5738,
       "faces": 28,
       "edges": 40,
       "bbox": {
@@ -1122,7 +1245,7 @@
       "name": "Standoff_T1_Docked_0",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 547.9548,
+      "volume_mm3": 554.1718,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1141,7 +1264,7 @@
       "name": "Standoff_T2_Docked_0",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 406.9986,
+      "volume_mm3": 413.331,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1160,7 +1283,7 @@
       "name": "Locking_Plug_Docked_0",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 71.061,
+      "volume_mm3": 77.3935,
       "faces": 7,
       "edges": 10,
       "bbox": {
@@ -1179,7 +1302,7 @@
       "name": "Standoff_T1_Docked_1",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 547.9548,
+      "volume_mm3": 554.1718,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1198,7 +1321,7 @@
       "name": "Standoff_T2_Docked_1",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 406.9986,
+      "volume_mm3": 413.331,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1217,7 +1340,7 @@
       "name": "Locking_Plug_Docked_1",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 71.061,
+      "volume_mm3": 77.3935,
       "faces": 7,
       "edges": 10,
       "bbox": {
@@ -1236,7 +1359,7 @@
       "name": "Standoff_T1_Docked_2",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 547.9548,
+      "volume_mm3": 554.1718,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1255,7 +1378,7 @@
       "name": "Standoff_T2_Docked_2",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 406.9986,
+      "volume_mm3": 413.331,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1274,7 +1397,7 @@
       "name": "Locking_Plug_Docked_2",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 71.061,
+      "volume_mm3": 77.3935,
       "faces": 7,
       "edges": 10,
       "bbox": {
@@ -1293,7 +1416,7 @@
       "name": "Standoff_T1_Docked_3",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 547.9548,
+      "volume_mm3": 554.1718,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1312,7 +1435,7 @@
       "name": "Standoff_T2_Docked_3",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 406.9986,
+      "volume_mm3": 413.331,
       "faces": 10,
       "edges": 15,
       "bbox": {
@@ -1331,7 +1454,7 @@
       "name": "Locking_Plug_Docked_3",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 71.061,
+      "volume_mm3": 77.3935,
       "faces": 7,
       "edges": 10,
       "bbox": {
@@ -1350,17 +1473,17 @@
       "name": "Dovetail_Key_Single",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 2419.2726,
+      "volume_mm3": 2519.8646,
       "faces": 15,
       "edges": 33,
       "bbox": {
-        "xmin": -5.6,
-        "xmax": 5.6,
+        "xmin": -5.8,
+        "xmax": 5.8,
         "ymin": 0.3,
         "ymax": 4.7,
-        "zmin": -0.0,
+        "zmin": 0.0,
         "zmax": 61.8,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 4.4,
         "dz": 61.8
       }
@@ -1369,17 +1492,17 @@
       "name": "Dovetail_Key_Dual",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 5178.2778,
+      "volume_mm3": 5410.3898,
       "faces": 26,
       "edges": 56,
       "bbox": {
-        "xmin": -5.6,
-        "xmax": 5.6,
+        "xmin": -5.8,
+        "xmax": 5.8,
         "ymin": 0.3,
         "ymax": 9.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 9.4,
         "dz": 61.8
       }
@@ -1388,17 +1511,17 @@
       "name": "Dovetail_Keys_Single_Plate_3x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 7257.8179,
+      "volume_mm3": 7559.5939,
       "faces": 45,
       "edges": 99,
       "bbox": {
-        "xmin": -5.6,
-        "xmax": 37.6,
+        "xmin": -5.8,
+        "xmax": 37.8,
         "ymin": 0.3,
         "ymax": 4.7,
-        "zmin": -0.0,
+        "zmin": 0.0,
         "zmax": 61.8,
-        "dx": 43.2,
+        "dx": 43.6,
         "dy": 4.4,
         "dz": 61.8
       }
@@ -1407,17 +1530,17 @@
       "name": "Dovetail_Keys_Dual_Plate_2x",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 10356.5556,
+      "volume_mm3": 10820.7796,
       "faces": 52,
       "edges": 112,
       "bbox": {
-        "xmin": -5.6,
-        "xmax": 21.6,
+        "xmin": -5.8,
+        "xmax": 21.8,
         "ymin": 0.3,
         "ymax": 9.7,
         "zmin": -0.0,
         "zmax": 61.8,
-        "dx": 27.2,
+        "dx": 27.6,
         "dy": 9.4,
         "dz": 61.8
       }
@@ -1426,17 +1549,17 @@
       "name": "Dovetail_Key_Docked_YP0",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 2419.2726,
+      "volume_mm3": 2519.8646,
       "faces": 15,
       "edges": 33,
       "bbox": {
-        "xmin": 14.4,
-        "xmax": 25.6,
+        "xmin": 14.2,
+        "xmax": 25.8,
         "ymin": 60.2,
         "ymax": 64.6,
         "zmin": 2.4,
         "zmax": 64.2,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 4.4,
         "dz": 61.8
       }
@@ -1445,17 +1568,17 @@
       "name": "Dovetail_Key_Docked_YP1",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 2419.2726,
+      "volume_mm3": 2519.8646,
       "faces": 15,
       "edges": 33,
       "bbox": {
-        "xmin": 62.4,
-        "xmax": 73.6,
+        "xmin": 62.2,
+        "xmax": 73.8,
         "ymin": 60.2,
         "ymax": 64.6,
         "zmin": 2.4,
         "zmax": 64.2,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 4.4,
         "dz": 61.8
       }
@@ -1464,17 +1587,17 @@
       "name": "Dovetail_Key_Docked_YM0",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 2419.2726,
+      "volume_mm3": 2519.8646,
       "faces": 15,
       "edges": 33,
       "bbox": {
-        "xmin": 62.4,
-        "xmax": 73.6,
+        "xmin": 62.2,
+        "xmax": 73.8,
         "ymin": -8.7,
         "ymax": -4.3,
         "zmin": 2.4,
         "zmax": 64.2,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 4.4,
         "dz": 61.8
       }
@@ -1616,17 +1739,17 @@
       "name": "Dovetail_Key_Dual_Docked",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 5178.2778,
+      "volume_mm3": 5410.3898,
       "faces": 26,
       "edges": 56,
       "bbox": {
-        "xmin": 62.4,
-        "xmax": 73.6,
+        "xmin": 62.2,
+        "xmax": 73.8,
         "ymin": 60.2,
         "ymax": 69.6,
         "zmin": 2.4,
         "zmax": 64.2,
-        "dx": 11.2,
+        "dx": 11.6,
         "dy": 9.4,
         "dz": 61.8
       }
@@ -1711,17 +1834,17 @@
       "name": "Pin_Socket_Fit_Test_Coupon",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 5863.5056,
-      "faces": 165,
-      "edges": 411,
+      "volume_mm3": 5947.8837,
+      "faces": 200,
+      "edges": 505,
       "bbox": {
         "xmin": 0.0,
-        "xmax": 49.7,
+        "xmax": 58.2,
         "ymin": -13.2,
         "ymax": 16.0,
-        "zmin": 0.0,
+        "zmin": -0.0,
         "zmax": 7.6,
-        "dx": 49.7,
+        "dx": 58.2,
         "dy": 29.2,
         "dz": 7.6
       }
@@ -1730,7 +1853,7 @@
       "name": "Example_Test_Set_Single_Stack",
       "is_closed": true,
       "is_valid": true,
-      "volume_mm3": 1109.5319,
+      "volume_mm3": 1122.1968,
       "faces": 29,
       "edges": 47,
       "bbox": {

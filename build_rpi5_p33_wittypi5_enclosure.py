@@ -4,11 +4,11 @@
 Features:
 - 3-tier support-free enclosure (Enclosure_Base + Enclosure_Mid + Enclosure_Lid) with
   canonical 2.40 mm walls and R = 3.00 mm outer vertical corner fillets.
-- Inverted female-base stacking architecture:
-  * Enclosure_Base carries 4x female pedestals (Dia 3.00 mm bore, Dia 4.00 mm 45-deg funnel).
-  * 20.00 mm Tier-1 and 15.00 mm Tier-2 male-female standoffs stack cleanly through M2.5 holes.
+- Inverted female-base stacking architecture (`material_profile="pla_hw"` default):
+  * Enclosure_Base carries 4x female pedestals (Dia 2.80 mm bore, Dia 3.80 mm 45-deg funnel).
+  * 20.00 mm Tier-1 and 15.00 mm Tier-2 male-female standoffs (Dia 2.60 mm pin, <= Dia 2.68 mm collar) stack cleanly through M2.5 holes.
   * 4x independent flanged Locking Plugs retain Witty Pi 5; flat Lid clamping bosses seat above.
-- External sliding dovetail interlock (asymmetric 3-wing on Y+/Y-) + Node 2 cluster support.
+- External sliding dovetail interlock (asymmetric 3-wing on Y+/Y-, exact 11.60 mm PLA-HW keys + Node 2 cluster support; unpinned due to shallow 6.00 mm Base height and 1.50 mm PCB-to-wall gap).
 - Dedicated stepped front I/O bay (eliminates fragile < 2.4 mm teeth), Witty Pi 5 USB-C overmold
   pocket, P33 LED window, RPi5 PSW/STAT ergonomic scallop, Witty Pi 5 KF350 & button cutouts,
   stowed external wired RTC coin-cell bay, and rectilinear ventilation slots.
@@ -27,21 +27,13 @@ import Part
 for _scripts_dir in (
     os.environ.get("FREECAD_ENCLOSURE_SCRIPTS"),
     str(Path(__file__).resolve().parent / "scripts"),
+    str(Path.home() / ".gemini" / "config" / "skills" / "freecad-electronics-enclosure" / "scripts"),
 ):
     if _scripts_dir and Path(_scripts_dir).is_dir() and _scripts_dir not in sys.path:
         sys.path.insert(0, _scripts_dir)
 
 from enclosure_primitives import (  # noqa: E402
     DEFAULT_CORNER_FILLET_R,
-    DEFAULT_FEMALE_BORE_R,
-    DEFAULT_FEMALE_FUNNEL_H,
-    DEFAULT_FEMALE_FUNNEL_R,
-    DEFAULT_PIN_ENGAGE,
-    DEFAULT_PIN_R,
-    DEFAULT_STACK_COLLAR_H,
-    DEFAULT_STACK_COLLAR_R,
-    DEFAULT_STACK_CONE_H,
-    DEFAULT_STACK_TIP_R,
     DEFAULT_WALL_TH,
     dock_dovetail_key_dual,
     dock_dovetail_key_single,
@@ -49,6 +41,7 @@ from enclosure_primitives import (  # noqa: E402
     dock_stacking_standoff,
     export_assembly_step,
     export_printable_part,
+    get_material_profile,
     make_dovetail_key_dual,
     make_dovetail_key_single,
     make_dovetail_wing,
@@ -64,6 +57,9 @@ from enclosure_primitives import (  # noqa: E402
 # ---------------------------------------------------------------------------
 # Parametric Mechanical Constants (mm)
 # ---------------------------------------------------------------------------
+MATERIAL_PROFILE = "pla_hw"  # Switch to "engineering_polymer" (UNTESTED) for PETG/ABS/ASA
+_PROF = get_material_profile(MATERIAL_PROFILE)
+
 PI5_PCB_L = 85.00
 PI5_PCB_W = 56.00
 PI5_PCB_TH = 1.40
@@ -124,17 +120,21 @@ LID_INNER_H = 14.00             # Clears 9.2 mm Witty Pi 5 GPIO pins + CR2032 + 
 Z_LID_IN = PARTING_Z2 + LID_INNER_H         # 61.80
 Z_LID_OUT = Z_LID_IN + ROOF_TH              # 64.20 (Lid: 47.80..64.20)
 
-# Female-Base Stacking Tolerances (0.40 mm FDM nozzle)
+# Female-Base Stacking Tolerances (Material Profile)
 PED_R = 3.20                    # Dia 6.40 mm Base pedestal
 PED_COLLAR_R = 4.00             # Flared floor stiffening collar
 PED_COLLAR_H = 0.80
-SOCK_BORE_R = DEFAULT_FEMALE_BORE_R         # 1.50 mm (Dia 3.00 mm -> +0.90 mm clearance)
-SOCK_FUNNEL_R = DEFAULT_FEMALE_FUNNEL_R     # 2.00 mm (Dia 4.00 mm mouth)
-SOCK_FUNNEL_H = DEFAULT_FEMALE_FUNNEL_H     # 1.00 mm (45-deg lead-in)
-SOCK_DEPTH = 6.00               # Leaves 2.40 mm solid Base floor; +1.80 mm axial headroom
+SOCK_BORE_R = float(_PROF["standoff_bore_r"])      # 1.40 mm (Dia 2.80 mm)
+SOCK_FUNNEL_R = float(_PROF["standoff_funnel_r"])  # 1.90 mm (Dia 3.80 mm mouth)
+SOCK_FUNNEL_H = float(_PROF["standoff_funnel_h"])  # 1.00 mm (45-deg lead-in)
+SOCK_DEPTH = float(_PROF["standoff_sock_depth"])   # 6.00 mm
 
-PIN_R = DEFAULT_PIN_R           # 1.05 mm (Dia 2.10 mm)
-PIN_ENGAGE = DEFAULT_PIN_ENGAGE # 4.20 mm inside socket
+PIN_R = float(_PROF["standoff_pin_r"])             # 1.30 mm (Dia 2.60 mm)
+PIN_COLLAR_R = float(_PROF["standoff_collar_r"])   # 1.34 mm (Dia 2.68 mm <= 2.68 mm M2.5 guardrail)
+PIN_COLLAR_H = float(_PROF["standoff_collar_h"])   # 0.04 mm
+PIN_TIP_R = float(_PROF["standoff_pin_tip_r"])     # 0.80 mm (Dia 1.60 mm)
+PIN_CONE_H = float(_PROF["standoff_pin_cone_h"])   # 1.20 mm
+PIN_ENGAGE = float(_PROF["standoff_pin_engage"])   # 4.20 mm inside socket
 PLUG_CAP_R = 2.80               # Dia 5.60 mm cap
 PLUG_CAP_H = 2.00
 LID_BOSS_R = 2.80
@@ -160,7 +160,8 @@ FOOT_POSITIONS = [
 ]
 
 # Design assertions so tolerances cannot silently regress
-assert SOCK_BORE_R - PIN_R >= 0.25 - 1e-6, "Diametral clearance must be >= 0.50 mm"
+assert SOCK_BORE_R - PIN_R >= 0.10 - 1e-6, "Diametral clearance must be >= 0.20 mm"
+assert PIN_COLLAR_R <= 1.34 + 1e-6, "M2.5 pass-through collar must stay <= Dia 2.68 mm"
 assert SOCK_DEPTH - PIN_ENGAGE >= 1.80 - 1e-6, "Axial socket headroom must be >= 1.80 mm"
 assert SOCK_DEPTH <= STANDOFF_H + 1e-6, "Base socket must not pierce Base floor"
 
@@ -500,11 +501,12 @@ def main() -> int:
         funnel_h=SOCK_FUNNEL_H,
         sock_depth=SOCK_DEPTH,
         pin_r=PIN_R,
-        collar_r=DEFAULT_STACK_COLLAR_R,
-        collar_h=DEFAULT_STACK_COLLAR_H,
-        tip_r=DEFAULT_STACK_TIP_R,
-        cone_h=DEFAULT_STACK_CONE_H,
+        collar_r=PIN_COLLAR_R,
+        collar_h=PIN_COLLAR_H,
+        tip_r=PIN_TIP_R,
+        cone_h=PIN_CONE_H,
         pcb_hole_r=PCB_HOLE_R,
+        material_profile=MATERIAL_PROFILE,
     )
     standoff_t2 = make_stacking_standoff(
         height=SPACER2_H,
@@ -515,22 +517,25 @@ def main() -> int:
         funnel_h=SOCK_FUNNEL_H,
         sock_depth=SOCK_DEPTH,
         pin_r=PIN_R,
-        collar_r=DEFAULT_STACK_COLLAR_R,
-        collar_h=DEFAULT_STACK_COLLAR_H,
-        tip_r=DEFAULT_STACK_TIP_R,
-        cone_h=DEFAULT_STACK_CONE_H,
+        collar_r=PIN_COLLAR_R,
+        collar_h=PIN_COLLAR_H,
+        tip_r=PIN_TIP_R,
+        cone_h=PIN_CONE_H,
         pcb_hole_r=PCB_HOLE_R,
+        material_profile=MATERIAL_PROFILE,
     )
     plug_single = make_locking_plug(
         pcb_th=WITTY_PCB_TH,
         shaft_below_pcb=PIN_ENGAGE,
         shaft_r=PIN_R,
-        tip_r=DEFAULT_STACK_TIP_R,
-        cone_h=DEFAULT_STACK_CONE_H,
+        tip_r=PIN_TIP_R,
+        cone_h=PIN_CONE_H,
         cap_r=PLUG_CAP_R,
         cap_h=PLUG_CAP_H,
-        collar_r=DEFAULT_STACK_COLLAR_R,
-        collar_h=DEFAULT_STACK_COLLAR_H,
+        collar_r=PIN_COLLAR_R,
+        collar_h=PIN_COLLAR_H,
+        pcb_hole_r=PCB_HOLE_R,
+        material_profile=MATERIAL_PROFILE,
     )
 
     doc.addObject("Part::Feature", "Standoff_T1_Single").Shape = standoff_t1
@@ -561,9 +566,9 @@ def main() -> int:
         )
         docked_plug_names.append(np_name)
 
-    # 4. Sliding Dovetail Keys (Single + Dual + Print Plates)
-    key_single = make_dovetail_key_single(height=DT_KEY_H)
-    key_dual = make_dovetail_key_dual(height=DT_KEY_H)
+    # 4. Sliding Dovetail Keys (Single + Dual + Print Plates, exact 11.60 mm PLA-HW profile)
+    key_single = make_dovetail_key_single(height=DT_KEY_H, material_profile=MATERIAL_PROFILE)
+    key_dual = make_dovetail_key_dual(height=DT_KEY_H, material_profile=MATERIAL_PROFILE)
     doc.addObject("Part::Feature", "Dovetail_Key_Single").Shape = key_single
     doc.addObject("Part::Feature", "Dovetail_Key_Dual").Shape = key_dual
 
@@ -615,7 +620,7 @@ def main() -> int:
 
     fit_coupon = make_pin_socket_test_coupon(
         bore_radii=(1.40, 1.50, 1.60),
-        pin_radii=(1.00, 1.05, 1.10, 1.15, 1.20, 1.25),
+        pin_radii=(1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30),
         sock_depth=SOCK_DEPTH,
         pin_total_h=PI5_PCB_TH + PIN_ENGAGE,
     )
@@ -745,13 +750,13 @@ def main() -> int:
     clearance_checks = []
     for kn in docked_key_names:
         for s in ("Enclosure_Mid", "Enclosure_Lid"):
-            clearance_checks.append([kn, s, 0.25])
-    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid", 0.25])
-    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid_Node2", 0.25])
+            clearance_checks.append([kn, s, 0.07])
+    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid", 0.07])
+    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid_Node2", 0.07])
     for idx in range(len(MOUNT_HOLES)):
-        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.24])
-        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.24])
-        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.24])
+        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.09])
+        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.09])
+        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.09])
         clearance_checks.append([docked_plug_names[idx], "Enclosure_Lid", 0.28])
     (out_dir / "verify_clearance.json").write_text(json.dumps(clearance_checks, indent=2), encoding="utf-8")
 
