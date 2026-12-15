@@ -2,57 +2,117 @@
   [
     "Dovetail_Key_Docked_YP0",
     "Enclosure_Mid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Docked_YP0",
     "Enclosure_Lid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Docked_YP1",
     "Enclosure_Mid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Docked_YP1",
     "Enclosure_Lid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Docked_YM0",
     "Enclosure_Mid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Docked_YM0",
     "Enclosure_Lid",
-    0.07
+    0.16
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP0_Base",
+    "Enclosure_Base",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP0_Base",
+    "Dovetail_Key_Docked_YP0",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP0_Lid",
+    "Enclosure_Lid",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP0_Lid",
+    "Dovetail_Key_Docked_YP0",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP1_Base",
+    "Enclosure_Base",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP1_Base",
+    "Dovetail_Key_Docked_YP1",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP1_Lid",
+    "Enclosure_Lid",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YP1_Lid",
+    "Dovetail_Key_Docked_YP1",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YM0_Base",
+    "Enclosure_Base",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YM0_Base",
+    "Dovetail_Key_Docked_YM0",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YM0_Lid",
+    "Enclosure_Lid",
+    0.015
+  ],
+  [
+    "Dovetail_Bayonet_CamPin_Docked_YM0_Lid",
+    "Dovetail_Key_Docked_YM0",
+    0.015
   ],
   [
     "Dovetail_Key_Dual_Docked",
     "Enclosure_Mid",
-    0.07
+    0.16
   ],
   [
     "Dovetail_Key_Dual_Docked",
     "Enclosure_Mid_Node2",
-    0.07
+    0.16
   ],
   [
     "Standoff_T1_Docked_0",
     "Enclosure_Base",
-    0.09
+    0.0
   ],
   [
     "Standoff_T2_Docked_0",
     "Standoff_T1_Docked_0",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_0",
     "Standoff_T2_Docked_0",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_0",
@@ -62,17 +122,17 @@
   [
     "Standoff_T1_Docked_1",
     "Enclosure_Base",
-    0.09
+    0.0
   ],
   [
     "Standoff_T2_Docked_1",
     "Standoff_T1_Docked_1",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_1",
     "Standoff_T2_Docked_1",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_1",
@@ -82,17 +142,17 @@
   [
     "Standoff_T1_Docked_2",
     "Enclosure_Base",
-    0.09
+    0.0
   ],
   [
     "Standoff_T2_Docked_2",
     "Standoff_T1_Docked_2",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_2",
     "Standoff_T2_Docked_2",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_2",
@@ -102,17 +162,17 @@
   [
     "Standoff_T1_Docked_3",
     "Enclosure_Base",
-    0.09
+    0.0
   ],
   [
     "Standoff_T2_Docked_3",
     "Standoff_T1_Docked_3",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_3",
     "Standoff_T2_Docked_3",
-    0.09
+    0.0
   ],
   [
     "Locking_Plug_Docked_3",

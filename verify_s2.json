@@ -1,0 +1,122 @@
+[
+  {
+    "label": "S2_Base_Post_0",
+    "base_obj": "Enclosure_Base",
+    "standoff_obj": "Standoff_T1_Single",
+    "plug_obj": "Standoff_T2_Single",
+    "ped_xy": [
+      3.5,
+      3.5
+    ],
+    "z_ped_top": 8.4,
+    "standoff_h": 20.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 15.0
+  },
+  {
+    "label": "S2_Mid_Post_0",
+    "base_obj": "Standoff_T1_Docked_0",
+    "standoff_obj": "Standoff_T2_Single",
+    "plug_obj": "Locking_Plug_Single",
+    "ped_xy": [
+      3.5,
+      3.5
+    ],
+    "z_ped_top": 29.8,
+    "standoff_h": 15.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 2.0
+  },
+  {
+    "label": "S2_Base_Post_1",
+    "base_obj": "Enclosure_Base",
+    "standoff_obj": "Standoff_T1_Single",
+    "plug_obj": "Standoff_T2_Single",
+    "ped_xy": [
+      61.5,
+      3.5
+    ],
+    "z_ped_top": 8.4,
+    "standoff_h": 20.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 15.0
+  },
+  {
+    "label": "S2_Mid_Post_1",
+    "base_obj": "Standoff_T1_Docked_1",
+    "standoff_obj": "Standoff_T2_Single",
+    "plug_obj": "Locking_Plug_Single",
+    "ped_xy": [
+      61.5,
+      3.5
+    ],
+    "z_ped_top": 29.8,
+    "standoff_h": 15.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 2.0
+  },
+  {
+    "label": "S2_Base_Post_2",
+    "base_obj": "Enclosure_Base",
+    "standoff_obj": "Standoff_T1_Single",
+    "plug_obj": "Standoff_T2_Single",
+    "ped_xy": [
+      3.5,
+      52.5
+    ],
+    "z_ped_top": 8.4,
+    "standoff_h": 20.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 15.0
+  },
+  {
+    "label": "S2_Mid_Post_2",
+    "base_obj": "Standoff_T1_Docked_2",
+    "standoff_obj": "Standoff_T2_Single",
+    "plug_obj": "Locking_Plug_Single",
+    "ped_xy": [
+      3.5,
+      52.5
+    ],
+    "z_ped_top": 29.8,
+    "standoff_h": 15.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 2.0
+  },
+  {
+    "label": "S2_Base_Post_3",
+    "base_obj": "Enclosure_Base",
+    "standoff_obj": "Standoff_T1_Single",
+    "plug_obj": "Standoff_T2_Single",
+    "ped_xy": [
+      61.5,
+      52.5
+    ],
+    "z_ped_top": 8.4,
+    "standoff_h": 20.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 15.0
+  },
+  {
+    "label": "S2_Mid_Post_3",
+    "base_obj": "Standoff_T1_Docked_3",
+    "standoff_obj": "Standoff_T2_Single",
+    "plug_obj": "Locking_Plug_Single",
+    "ped_xy": [
+      61.5,
+      52.5
+    ],
+    "z_ped_top": 29.8,
+    "standoff_h": 15.0,
+    "pcb_th": 1.5,
+    "pcb_hole_d": 2.75,
+    "cap_h": 2.0
+  }
+]

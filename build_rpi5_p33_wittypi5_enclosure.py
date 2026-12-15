@@ -35,29 +35,39 @@ for _scripts_dir in (
 from enclosure_primitives import (  # noqa: E402
     DEFAULT_CORNER_FILLET_R,
     DEFAULT_WALL_TH,
+    apply_dovetail_bayonet_socket,
+    dock_collet_locking_plug,
+    dock_dovetail_bayonet_pin,
     dock_dovetail_key_dual,
     dock_dovetail_key_single,
-    dock_locking_plug,
     dock_stacking_standoff,
     export_assembly_step,
     export_printable_part,
     get_material_profile,
+    make_collet_female_pedestal,
+    make_collet_locking_plug,
+    make_collet_stacking_standoff,
+    make_dovetail_bayonet_pin,
+    make_dovetail_key_bayonet,
     make_dovetail_key_dual,
-    make_dovetail_key_single,
     make_dovetail_wing,
-    make_female_pedestal,
-    make_locking_plug,
     make_pin_socket_test_coupon,
     make_plate_grid,
     make_rounded_rect_prism,
-    make_stacking_standoff,
     make_tpu_foot_and_cutter,
+    orient_dovetail_key_flat,
+)
+from verify_enclosure import (  # noqa: E402
+    assert_collet_s2_geometry,
+    assert_d1_bayonet_kinematics,
+    assert_dovetail_key_clearance,
+    assert_dovetail_wing_track,
 )
 
 # ---------------------------------------------------------------------------
-# Parametric Mechanical Constants (mm)
+# Parametric Mechanical Constants (mm) — Rev 4 Cross-Polymer Standard
 # ---------------------------------------------------------------------------
-MATERIAL_PROFILE = "pla_hw"  # Switch to "engineering_polymer" (UNTESTED) for PETG/ABS/ASA
+MATERIAL_PROFILE = "pla_hw"  # Identical Rev 4 D1+S2 geometry across pla_hw and engineering_polymer
 _PROF = get_material_profile(MATERIAL_PROFILE)
 
 PI5_PCB_L = 85.00
@@ -88,16 +98,16 @@ CORNER_FILLET_R = DEFAULT_CORNER_FILLET_R  # 3.00 mm
 # Internal Cavity & Outer Envelope (Base floor bottom at Z = 0.00)
 X_IN_MIN = -1.50
 X_IN_MAX = 88.50                # Clears 88.00 mm 52Pi P33 front edge
-Y_IN_MIN = -1.60
-Y_IN_MAX = 57.50                # Clears 40-pin GPIO + Active Cooler fan wire loop
+Y_IN_MIN = -2.30                # Clears +2.20 mm inward D1 bayonet boss (-2.30..-0.10) behind Pi5/Witty PCB (Y=0)
+Y_IN_MAX = 58.50                # Clears +2.20 mm inward D1 bayonet boss (56.30..58.50) behind PCBs (Y=56.00)
 
 X_OUT_MIN = X_IN_MIN - WALL_TH  # -3.90
 X_OUT_MAX = X_IN_MAX + WALL_TH  # 90.90
-Y_OUT_MIN = Y_IN_MIN - WALL_TH  # -4.00
-Y_OUT_MAX = Y_IN_MAX + WALL_TH  # 59.90
+Y_OUT_MIN = Y_IN_MIN - WALL_TH  # -4.70
+Y_OUT_MAX = Y_IN_MAX + WALL_TH  # 60.90
 
 OUT_DX = X_OUT_MAX - X_OUT_MIN  # 94.80
-OUT_DY = Y_OUT_MAX - Y_OUT_MIN  # 63.90
+OUT_DY = Y_OUT_MAX - Y_OUT_MIN  # 65.60
 
 # Z-Stack Elevations
 Z_FLOOR_BOT = 0.00
@@ -120,19 +130,19 @@ LID_INNER_H = 14.00             # Clears 9.2 mm Witty Pi 5 GPIO pins + CR2032 + 
 Z_LID_IN = PARTING_Z2 + LID_INNER_H         # 61.80
 Z_LID_OUT = Z_LID_IN + ROOF_TH              # 64.20 (Lid: 47.80..64.20)
 
-# Female-Base Stacking Tolerances (Material Profile)
+# Female-Base Hardened S2 Stacking Tolerances (Rev 4: <= Dia 2.48 mm M2.5 guardrail)
 PED_R = 3.20                    # Dia 6.40 mm Base pedestal
 PED_COLLAR_R = 4.00             # Flared floor stiffening collar
 PED_COLLAR_H = 0.80
-SOCK_BORE_R = float(_PROF["standoff_bore_r"])      # 1.40 mm (Dia 2.80 mm)
-SOCK_FUNNEL_R = float(_PROF["standoff_funnel_r"])  # 1.90 mm (Dia 3.80 mm mouth)
-SOCK_FUNNEL_H = float(_PROF["standoff_funnel_h"])  # 1.00 mm (45-deg lead-in)
+SOCK_BORE_R = float(_PROF["standoff_bore_r"])      # 1.225 mm (Dia 2.45 mm collet throat)
+SOCK_FUNNEL_R = float(_PROF["standoff_funnel_r"])  # 1.725 mm (Dia 3.45 mm)
+SOCK_FUNNEL_H = float(_PROF["standoff_funnel_h"])  # 0.50 mm (45-deg inner funnel)
 SOCK_DEPTH = float(_PROF["standoff_sock_depth"])   # 6.00 mm
 
-PIN_R = float(_PROF["standoff_pin_r"])             # 1.30 mm (Dia 2.60 mm)
-PIN_COLLAR_R = float(_PROF["standoff_collar_r"])   # 1.34 mm (Dia 2.68 mm <= 2.68 mm M2.5 guardrail)
-PIN_COLLAR_H = float(_PROF["standoff_collar_h"])   # 0.04 mm
-PIN_TIP_R = float(_PROF["standoff_pin_tip_r"])     # 0.80 mm (Dia 1.60 mm)
+PIN_R = float(_PROF["standoff_pin_r"])             # 1.10 mm (Dia 2.20 mm core / Dia 2.45 mm bead)
+PIN_COLLAR_R = float(_PROF["standoff_collar_r"])   # 1.10 mm (0.00 mm step <= Dia 2.48 mm M2.5 guardrail)
+PIN_COLLAR_H = float(_PROF["standoff_collar_h"])   # 0.00 mm
+PIN_TIP_R = float(_PROF["standoff_pin_tip_r"])     # 0.65 mm (Dia 1.30 mm)
 PIN_CONE_H = float(_PROF["standoff_pin_cone_h"])   # 1.20 mm
 PIN_ENGAGE = float(_PROF["standoff_pin_engage"])   # 4.20 mm inside socket
 PLUG_CAP_R = 2.80               # Dia 5.60 mm cap
@@ -140,16 +150,18 @@ PLUG_CAP_H = 2.00
 LID_BOSS_R = 2.80
 LID_BOSS_CLEARANCE = 0.30       # Flat clamping boss stops 0.30 mm above Locking Plug cap
 
-# Dovetail Wings (Asymmetric 3-wing on Y+ and Y-, clear of all Y- ports)
+# Dovetail Wings (Asymmetric 3-wing on Y+ and Y-) + Rev 4 D1 Bayonet Cam Locks
 DT_WING_W = 22.00
 DT_DX = 5.00
 DT_W_IN = 8.00
 DT_W_OUT = 12.00
-DT_BASE_STOP_Z = FLOOR_TH       # 2.40 mm stop shelf (wing bottom flush at Z = 0.00)
-DT_KEY_H = Z_LID_OUT - DT_BASE_STOP_Z - 4.50  # 57.30 mm (+4.5 mm pull tab flush at 64.20)
+DT_BASE_STOP_Z = 1.80           # 1.80 mm stop shelf (clears Base D1 counterbore above 0.80 mm chamfer)
+DT_KEY_H = Z_LID_OUT - DT_BASE_STOP_Z              # 62.40 mm flush D1 bayonet key (no pull tab)
 DT_YPLUS_XS = [20.00, 68.00]
 DT_YMINUS_XS = [68.00]
-CLUSTER_PITCH_Y = OUT_DY + 2.0 * DT_DX      # 73.90 mm
+DT_PIN_Z_BASE = 5.50            # Local Z = 3.70; bottom > 0.80 mm chamfer, teardrop apex 9.32 < 9.80
+DT_PIN_Z_LID = 56.50            # Local Z = 54.70; roof-down apex 52.68 > 47.80, top 59.20 < 61.80
+CLUSTER_PITCH_Y = OUT_DY + 2.0 * DT_DX      # 75.60 mm
 
 # TPU Foot Positions (strictly inside 2.40 mm floor, clear of pedestals and floor vents)
 FOOT_POSITIONS = [
@@ -161,7 +173,7 @@ FOOT_POSITIONS = [
 
 # Design assertions so tolerances cannot silently regress
 assert SOCK_BORE_R - PIN_R >= 0.10 - 1e-6, "Diametral clearance must be >= 0.20 mm"
-assert PIN_COLLAR_R <= 1.34 + 1e-6, "M2.5 pass-through collar must stay <= Dia 2.68 mm"
+assert PIN_COLLAR_R <= 1.24 + 1e-6, "Rev 4 M2.5 pass-through collar must stay <= Dia 2.48 mm"
 assert SOCK_DEPTH - PIN_ENGAGE >= 1.80 - 1e-6, "Axial socket headroom must be >= 1.80 mm"
 assert SOCK_DEPTH <= STANDOFF_H + 1e-6, "Base socket must not pierce Base floor"
 
@@ -262,11 +274,11 @@ def build_base() -> tuple[Part.Shape, Part.Shape]:
     cavity = make_box(X_IN_MIN, X_IN_MAX, Y_IN_MIN, Y_IN_MAX, Z_FLOOR_TOP, PARTING_Z1 + 1.0)
     base = outer.cut(cavity)
 
-    # 4x Female Pedestals + upward blind sockets (Dia 3.00 mm bore, Dia 4.00 mm funnel)
+    # 4x Hardened S2 Female Pedestals
     ped_solids = []
     sock_cutters = []
     for mx, my in MOUNT_HOLES:
-        ped, pocket = make_female_pedestal(
+        ped, pocket = make_collet_female_pedestal(
             mx,
             my,
             Z_FLOOR_TOP,
@@ -274,10 +286,8 @@ def build_base() -> tuple[Part.Shape, Part.Shape]:
             ped_r=PED_R,
             base_collar_r=PED_COLLAR_R,
             base_collar_h=PED_COLLAR_H,
-            bore_r=SOCK_BORE_R,
-            funnel_r=SOCK_FUNNEL_R,
-            funnel_h=SOCK_FUNNEL_H,
             sock_depth=SOCK_DEPTH,
+            material_profile=MATERIAL_PROFILE,
         )
         ped_solids.append(ped)
         sock_cutters.append(pocket)
@@ -310,14 +320,46 @@ def build_base() -> tuple[Part.Shape, Part.Shape]:
         )
         base = base.cut(foot_cutter)
 
-    # Asymmetric 3-wing external dovetails (stop shelf at Z = 2.40, bottom flush at Z = 0.00)
+    # Asymmetric 3-wing external dovetails + Rev 4 D1 Bayonet Cam sockets (stop shelf at Z = 1.80)
     for xc in DT_YPLUS_XS:
         base = base.fuse(
             make_dovetail_wing(xc, Y_OUT_MAX, side=1, z_wing_min=0.0, z_slot_min=DT_BASE_STOP_Z, z_top=PARTING_Z1)
         )
+        base = apply_dovetail_bayonet_socket(
+            base,
+            center_u=xc,
+            wall_outer=Y_OUT_MAX,
+            z_lock=DT_PIN_Z_BASE,
+            side=1,
+            axis="y",
+            wall_th=WALL_TH,
+            corbel_dir="down",
+            boss_w=11.00,
+            boss_z_apex_half=4.30,
+            boss_z_corbel_half=3.00,
+            z_floor_clamp=Z_FLOOR_TOP,
+            z_roof_clamp=PARTING_Z1,
+            material_profile=MATERIAL_PROFILE,
+        )
     for xc in DT_YMINUS_XS:
         base = base.fuse(
             make_dovetail_wing(xc, Y_OUT_MIN, side=-1, z_wing_min=0.0, z_slot_min=DT_BASE_STOP_Z, z_top=PARTING_Z1)
+        )
+        base = apply_dovetail_bayonet_socket(
+            base,
+            center_u=xc,
+            wall_outer=Y_OUT_MIN,
+            z_lock=DT_PIN_Z_BASE,
+            side=-1,
+            axis="y",
+            wall_th=WALL_TH,
+            corbel_dir="down",
+            boss_w=11.00,
+            boss_z_apex_half=4.30,
+            boss_z_corbel_half=3.00,
+            z_floor_clamp=Z_FLOOR_TOP,
+            z_roof_clamp=PARTING_Z1,
+            material_profile=MATERIAL_PROFILE,
         )
 
     return base, tpu_foot
@@ -421,18 +463,46 @@ def build_lid() -> Part.Shape:
         vx = 14.00 + ix * 5.50
         lid = lid.cut(make_box(vx, vx + 3.00, 12.00, 44.00, Z_LID_IN - 0.5, Z_LID_OUT + 0.5))
 
-    # Dovetail wings extending flush to Z_LID_OUT for support-free roof-down printing
+    # Dovetail wings extending flush to Z_LID_OUT + Rev 4 D1 Bayonet Cam sockets
     for xc in DT_YPLUS_XS:
         lid = lid.fuse(
             make_dovetail_wing(
                 xc, Y_OUT_MAX, side=1, z_wing_min=PARTING_Z2, z_slot_min=PARTING_Z2 - 0.5, z_top=Z_LID_OUT
             )
         )
+        lid = apply_dovetail_bayonet_socket(
+            lid,
+            center_u=xc,
+            wall_outer=Y_OUT_MAX,
+            z_lock=DT_PIN_Z_LID,
+            side=1,
+            axis="y",
+            wall_th=WALL_TH,
+            corbel_dir="up",
+            boss_w=11.00,
+            z_floor_clamp=PARTING_Z2 + 0.50,
+            z_roof_clamp=Z_LID_IN,
+            material_profile=MATERIAL_PROFILE,
+        )
     for xc in DT_YMINUS_XS:
         lid = lid.fuse(
             make_dovetail_wing(
                 xc, Y_OUT_MIN, side=-1, z_wing_min=PARTING_Z2, z_slot_min=PARTING_Z2 - 0.5, z_top=Z_LID_OUT
             )
+        )
+        lid = apply_dovetail_bayonet_socket(
+            lid,
+            center_u=xc,
+            wall_outer=Y_OUT_MIN,
+            z_lock=DT_PIN_Z_LID,
+            side=-1,
+            axis="y",
+            wall_th=WALL_TH,
+            corbel_dir="up",
+            boss_w=11.00,
+            z_floor_clamp=PARTING_Z2 + 0.50,
+            z_roof_clamp=Z_LID_IN,
+            material_profile=MATERIAL_PROFILE,
         )
 
     return lid
@@ -441,9 +511,9 @@ def build_lid() -> Part.Shape:
 def build_example_test_stack_plate(
     standoff_15: Part.Shape, plug_single: Part.Shape
 ) -> Part.Shape:
-    """Build a compact 1-column test plate (1x female Base pedestal block + 1x 15 mm standoff + 1x plug)."""
+    """Build a compact 1-column test plate (1x Hardened S2 Base pedestal block + 1x 15 mm standoff + 1x plug)."""
     ped_block = Part.makeBox(14.0, 14.0, Z_FLOOR_TOP, FreeCAD.Vector(0.0, 0.0, 0.0))
-    ped, pocket = make_female_pedestal(
+    ped, pocket = make_collet_female_pedestal(
         7.0,
         7.0,
         Z_FLOOR_TOP,
@@ -451,10 +521,8 @@ def build_example_test_stack_plate(
         ped_r=PED_R,
         base_collar_r=PED_COLLAR_R,
         base_collar_h=PED_COLLAR_H,
-        bore_r=SOCK_BORE_R,
-        funnel_r=SOCK_FUNNEL_R,
-        funnel_h=SOCK_FUNNEL_H,
         sock_depth=SOCK_DEPTH,
+        material_profile=MATERIAL_PROFILE,
     )
     ped_block = ped_block.fuse(ped).cut(pocket)
 
@@ -491,49 +559,20 @@ def main() -> int:
     obj_lid = doc.addObject("Part::Feature", "Enclosure_Lid")
     obj_lid.Shape = lid_shp
 
-    # 3. Stacking Male-Female Standoffs (Tier 1: 20 mm, Tier 2: 15 mm) & Locking Plugs
-    standoff_t1 = make_stacking_standoff(
+    # 3. Hardened S2 Stacking Male-Female Standoffs (Tier 1: 20 mm, Tier 2: 15 mm) & Beaded Locking Plugs
+    standoff_t1 = make_collet_stacking_standoff(
         height=SPACER1_H,
-        lower_pcb_th=PI5_PCB_TH,
-        pin_engage=PIN_ENGAGE,
-        bore_r=SOCK_BORE_R,
-        funnel_r=SOCK_FUNNEL_R,
-        funnel_h=SOCK_FUNNEL_H,
-        sock_depth=SOCK_DEPTH,
-        pin_r=PIN_R,
-        collar_r=PIN_COLLAR_R,
-        collar_h=PIN_COLLAR_H,
-        tip_r=PIN_TIP_R,
-        cone_h=PIN_CONE_H,
         pcb_hole_r=PCB_HOLE_R,
         material_profile=MATERIAL_PROFILE,
     )
-    standoff_t2 = make_stacking_standoff(
+    standoff_t2 = make_collet_stacking_standoff(
         height=SPACER2_H,
-        lower_pcb_th=P33_PCB_TH,
-        pin_engage=PIN_ENGAGE,
-        bore_r=SOCK_BORE_R,
-        funnel_r=SOCK_FUNNEL_R,
-        funnel_h=SOCK_FUNNEL_H,
-        sock_depth=SOCK_DEPTH,
-        pin_r=PIN_R,
-        collar_r=PIN_COLLAR_R,
-        collar_h=PIN_COLLAR_H,
-        tip_r=PIN_TIP_R,
-        cone_h=PIN_CONE_H,
         pcb_hole_r=PCB_HOLE_R,
         material_profile=MATERIAL_PROFILE,
     )
-    plug_single = make_locking_plug(
-        pcb_th=WITTY_PCB_TH,
-        shaft_below_pcb=PIN_ENGAGE,
-        shaft_r=PIN_R,
-        tip_r=PIN_TIP_R,
-        cone_h=PIN_CONE_H,
+    plug_single = make_collet_locking_plug(
         cap_r=PLUG_CAP_R,
         cap_h=PLUG_CAP_H,
-        collar_r=PIN_COLLAR_R,
-        collar_h=PIN_COLLAR_H,
         pcb_hole_r=PCB_HOLE_R,
         material_profile=MATERIAL_PROFILE,
     )
@@ -542,9 +581,9 @@ def main() -> int:
     doc.addObject("Part::Feature", "Standoff_T2_Single").Shape = standoff_t2
     doc.addObject("Part::Feature", "Locking_Plug_Single").Shape = plug_single
 
-    st1_plate = make_plate_grid(standoff_t1, cols=2, rows=2, pitch_x=12.0, pitch_y=12.0)
-    st2_plate = make_plate_grid(standoff_t2, cols=2, rows=2, pitch_x=12.0, pitch_y=12.0)
-    plug_plate = make_plate_grid(plug_single, cols=2, rows=2, pitch_x=12.0, pitch_y=12.0)
+    st1_plate = make_plate_grid(standoff_t1, cols=2, rows=2, pitch_x=16.0, pitch_y=16.0)
+    st2_plate = make_plate_grid(standoff_t2, cols=2, rows=2, pitch_x=16.0, pitch_y=16.0)
+    plug_plate = make_plate_grid(plug_single, cols=2, rows=2, pitch_x=14.0, pitch_y=14.0)
 
     doc.addObject("Part::Feature", "Standoffs_20mm_Plate_4x").Shape = st1_plate
     doc.addObject("Part::Feature", "Standoffs_15mm_Plate_4x").Shape = st2_plate
@@ -561,35 +600,106 @@ def main() -> int:
         docked_st2_names.append(n2)
 
         np_name = f"Locking_Plug_Docked_{idx}"
-        doc.addObject("Part::Feature", np_name).Shape = dock_locking_plug(
+        doc.addObject("Part::Feature", np_name).Shape = dock_collet_locking_plug(
             plug_single, mx, my, Z_WITTY_TOP, cap_h=PLUG_CAP_H
         )
         docked_plug_names.append(np_name)
 
-    # 4. Sliding Dovetail Keys (Single + Dual + Print Plates, exact 11.60 mm PLA-HW profile)
-    key_single = make_dovetail_key_single(height=DT_KEY_H, material_profile=MATERIAL_PROFILE)
+    # 4. Rev 4 D1 Bayonet Cam Keys (3x Single + 6x CamPins + Dual Cluster)
+    key_single = make_dovetail_key_bayonet(
+        height=DT_KEY_H,
+        lock_zs=[DT_PIN_Z_BASE - DT_BASE_STOP_Z, DT_PIN_Z_LID - DT_BASE_STOP_Z],
+        dx_wing=DT_DX,
+        material_profile=MATERIAL_PROFILE,
+    )
     key_dual = make_dovetail_key_dual(height=DT_KEY_H, material_profile=MATERIAL_PROFILE)
-    doc.addObject("Part::Feature", "Dovetail_Key_Single").Shape = key_single
+    cam_pin = make_dovetail_bayonet_pin(material_profile=MATERIAL_PROFILE)
+    doc.addObject("Part::Feature", "Dovetail_Key_Bayonet").Shape = key_single
     doc.addObject("Part::Feature", "Dovetail_Key_Dual").Shape = key_dual
+    doc.addObject("Part::Feature", "Dovetail_Bayonet_CamPin").Shape = cam_pin
 
-    key_single_plate = make_plate_grid(key_single, cols=3, rows=1, pitch_x=16.0, pitch_y=12.0)
+    key_single_plate = make_plate_grid(
+        orient_dovetail_key_flat(key_single), cols=3, rows=1, pitch_x=16.0, pitch_y=12.0
+    )
     key_dual_plate = make_plate_grid(key_dual, cols=2, rows=1, pitch_x=16.0, pitch_y=14.0)
-    doc.addObject("Part::Feature", "Dovetail_Keys_Single_Plate_3x").Shape = key_single_plate
+    cam_pin_plate = make_plate_grid(cam_pin, cols=3, rows=2, pitch_x=10.0, pitch_y=12.0)
+    doc.addObject("Part::Feature", "Dovetail_Keys_Bayonet_Plate_3x").Shape = key_single_plate
     doc.addObject("Part::Feature", "Dovetail_Keys_Dual_Plate_2x").Shape = key_dual_plate
+    doc.addObject("Part::Feature", "Dovetail_Bayonet_CamPins_Plate_6x").Shape = cam_pin_plate
 
-    docked_key_names = []
-    for idx, xc in enumerate(DT_YPLUS_XS):
-        kn = f"Dovetail_Key_Docked_YP{idx}"
-        doc.addObject("Part::Feature", kn).Shape = dock_dovetail_key_single(
-            key_single, xc, Y_OUT_MAX, side=1, z_slot=DT_BASE_STOP_Z, axis="y"
+    docked_key_names: list[str] = []
+    docked_key_shps: list[Part.Shape] = []
+    docked_pin_names: list[str] = []
+    pin_to_key_pairs: list[tuple[str, str, str]] = []
+    d1_specs: list[dict] = []
+    for side, wall_y, xs_list, prefix in (
+        (1, Y_OUT_MAX, DT_YPLUS_XS, "YP"),
+        (-1, Y_OUT_MIN, DT_YMINUS_XS, "YM"),
+    ):
+        for idx, xc in enumerate(xs_list):
+            kn = f"Dovetail_Key_Docked_{prefix}{idx}"
+            k_shp = dock_dovetail_key_single(
+                key_single, xc, wall_y, side=side, z_slot=DT_BASE_STOP_Z, axis="y"
+            )
+            doc.addObject("Part::Feature", kn).Shape = k_shp
+            docked_key_names.append(kn)
+            docked_key_shps.append(k_shp)
+
+            assert_dovetail_wing_track(
+                base_shp, center_u=xc, wall_outer=wall_y, side=side, axis="y", dx_wing=DT_DX,
+                z_probe=DT_PIN_Z_BASE, label=f"Base_{prefix}{idx}",
+            )
+            assert_dovetail_wing_track(
+                lid_shp, center_u=xc, wall_outer=wall_y, side=side, axis="y", dx_wing=DT_DX,
+                z_probe=DT_PIN_Z_LID, label=f"Lid_{prefix}{idx}",
+            )
+            assert_dovetail_key_clearance(
+                k_shp, base_shp, min_clearance=0.16, label=f"{kn}_Base",
+                z_slice=(DT_PIN_Z_BASE - 1.0, DT_PIN_Z_BASE + 1.0),
+            )
+            assert_dovetail_key_clearance(
+                k_shp, {"Mid": mid_shp, "Lid": lid_shp}, min_clearance=0.16, label=kn
+            )
+
+            for tag, wall_name, wall_shp, zp in (
+                ("Base", "Enclosure_Base", base_shp, DT_PIN_Z_BASE),
+                ("Lid", "Enclosure_Lid", lid_shp, DT_PIN_Z_LID),
+            ):
+                pn = f"Dovetail_Bayonet_CamPin_Docked_{prefix}{idx}_{tag}"
+                doc.addObject("Part::Feature", pn).Shape = dock_dovetail_bayonet_pin(
+                    cam_pin, xc, wall_y, zp, side=side, axis="y", dx_wing=DT_DX, rot_deg=90.0
+                )
+                docked_pin_names.append(pn)
+                pin_to_key_pairs.append((pn, kn, wall_name))
+                assert_d1_bayonet_kinematics(
+                    cam_pin, k_shp, wall_shp, z_lock=zp,
+                    center_u=xc, wall_outer=wall_y, side=side, axis="y", dx_wing=DT_DX,
+                )
+                d1_specs.append({
+                    "label": f"D1_{prefix}{idx}_{tag}",
+                    "wing_obj": wall_name,
+                    "wall_obj": wall_name,
+                    "key_obj": kn,
+                    "pin_obj": "Dovetail_Bayonet_CamPin",
+                    "center_u": xc,
+                    "wall_outer": wall_y,
+                    "side": side,
+                    "axis": "y",
+                    "z_lock": zp,
+                    "z_probe": zp,
+                    "dx_wing": DT_DX,
+                })
+
+    t1_dock_origin = dock_stacking_standoff(standoff_t1, 0.0, 0.0, 0.0)
+    for idx, (mx, my) in enumerate(MOUNT_HOLES):
+        assert_collet_s2_geometry(
+            base_shp, standoff_t1, standoff_t2, ped_xy=(mx, my), z_ped_top=Z_PI5_BOT,
+            standoff_h=SPACER1_H, pcb_th=P33_PCB_TH, pcb_hole_d=2.0 * PCB_HOLE_R, cap_h=SPACER2_H,
         )
-        docked_key_names.append(kn)
-    for idx, xc in enumerate(DT_YMINUS_XS):
-        kn = f"Dovetail_Key_Docked_YM{idx}"
-        doc.addObject("Part::Feature", kn).Shape = dock_dovetail_key_single(
-            key_single, xc, Y_OUT_MIN, side=-1, z_slot=DT_BASE_STOP_Z, axis="y"
+        assert_collet_s2_geometry(
+            t1_dock_origin, standoff_t2, plug_single, ped_xy=(0.0, 0.0), z_ped_top=0.0,
+            standoff_h=SPACER2_H, pcb_th=WITTY_PCB_TH, pcb_hole_d=2.0 * PCB_HOLE_R, cap_h=PLUG_CAP_H,
         )
-        docked_key_names.append(kn)
 
     # 5. Node 2 Cluster Shells + Boards + Dual Docked Key
     for suffix, shp in [
@@ -619,8 +729,8 @@ def main() -> int:
     doc.addObject("Part::Feature", "Rigid_Feet_Plate_4x").Shape = rigid_foot_plate
 
     fit_coupon = make_pin_socket_test_coupon(
-        bore_radii=(1.40, 1.50, 1.60),
-        pin_radii=(1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30),
+        bore_radii=(1.225, 1.375, 1.50),
+        pin_radii=(1.05, 1.10),
         sock_depth=SOCK_DEPTH,
         pin_total_h=PI5_PCB_TH + PIN_ENGAGE,
     )
@@ -643,16 +753,22 @@ def main() -> int:
             doc.getObject("Standoff_T1_Single"),
             doc.getObject("Standoff_T2_Single"),
             doc.getObject("Locking_Plug_Single"),
-            doc.getObject("Dovetail_Key_Single"),
+            doc.getObject("Dovetail_Key_Bayonet"),
+            doc.getObject("Dovetail_Bayonet_CamPin"),
         ],
         step_path,
     )
 
-    # Export print-oriented STLs + STEPs (all resting flat on Z = 0.00)
+    # Export print-oriented STLs + STEPs (all resting flat at Z = 0.00)
     stl_dir = out_dir / "stl"
     step_dir = out_dir / "step"
     stl_dir.mkdir(parents=True, exist_ok=True)
     step_dir.mkdir(parents=True, exist_ok=True)
+    for old_stem in ("Dovetail_Keys_Single_Plate_3x",):
+        for folder, ext in ((stl_dir, ".stl"), (step_dir, ".step")):
+            stale = folder / f"{old_stem}{ext}"
+            if stale.is_file():
+                stale.unlink()
 
     export_printable_part(base_shp, stl_dir, step_dir, "Enclosure_Base")
 
@@ -668,14 +784,15 @@ def main() -> int:
     export_printable_part(st1_plate, stl_dir, step_dir, "Standoffs_20mm_Plate_4x")
     export_printable_part(st2_plate, stl_dir, step_dir, "Standoffs_15mm_Plate_4x")
     export_printable_part(plug_plate, stl_dir, step_dir, "Locking_Plugs_Plate_4x")
-    export_printable_part(key_single_plate, stl_dir, step_dir, "Dovetail_Keys_Single_Plate_3x")
+    export_printable_part(key_single_plate, stl_dir, step_dir, "Dovetail_Keys_Bayonet_Plate_3x")
+    export_printable_part(cam_pin_plate, stl_dir, step_dir, "Dovetail_Bayonet_CamPins_Plate_6x")
     export_printable_part(key_dual_plate, stl_dir, step_dir, "Dovetail_Keys_Dual_Plate_2x")
     export_printable_part(foot_plate, stl_dir, step_dir, "TPU_Feet_Plate_4x")
     export_printable_part(rigid_foot_plate, stl_dir, step_dir, "Rigid_Feet_Plate_4x")
     export_printable_part(fit_coupon, stl_dir, step_dir, "Pin_Socket_Fit_Test_Coupon")
     export_printable_part(example_stack_plate, stl_dir, step_dir, "Example_Test_Set_Single_Stack")
 
-    # Write verification specs: pairs, ports/vents, min-clearance, post-integrity
+    # Write verification specs: pairs, ports/vents, min-clearance, post-integrity, d1, s2
     pairs = [
         ["Enclosure_Base", "Enclosure_Mid"],
         ["Enclosure_Base", "Enclosure_Lid"],
@@ -686,11 +803,13 @@ def main() -> int:
     for s in shells_n1:
         for b in mockups:
             pairs.append([s, b])
-    for d in docked_key_names + docked_st1_names + docked_st2_names + docked_plug_names:
+    for d in docked_key_names + docked_pin_names + docked_st1_names + docked_st2_names + docked_plug_names:
         for s in shells_n1:
             pairs.append([d, s])
         for b in mockups:
             pairs.append([d, b])
+    for pn, kn, _ in pin_to_key_pairs:
+        pairs.append([pn, kn])
     for idx in range(len(MOUNT_HOLES)):
         pairs.append([docked_st1_names[idx], docked_st2_names[idx]])
         pairs.append([docked_st2_names[idx], docked_plug_names[idx]])
@@ -706,15 +825,19 @@ def main() -> int:
     (out_dir / "verify_pairs.json").write_text(json.dumps(pairs, indent=2), encoding="utf-8")
 
     # Port & Ventilation Wall Penetration Probes (box probes crossing full wall)
+    y_m_probe0 = Y_OUT_MIN - 0.6
+    y_m_probe1 = Y_IN_MIN + 0.4
+    y_p_probe0 = Y_IN_MAX - 0.5
+    y_p_probe1 = Y_OUT_MAX + 0.6
     ports_spec = [
         {"name": "Front_RJ45", "box_min": [87.5, 2.2, 10.2], "box_max": [91.5, 18.2, 23.8]},
         {"name": "Front_USB3", "box_min": [87.5, 21.8, 10.2], "box_max": [91.5, 36.4, 26.0]},
         {"name": "Front_USB2", "box_min": [87.5, 39.7, 10.2], "box_max": [91.5, 54.3, 26.0]},
-        {"name": "Side_Pi5_USBC", "box_min": [6.5, -4.6, 9.6], "box_max": [15.9, -1.2, 14.5]},
-        {"name": "Side_Pi5_HDMI0", "box_min": [22.2, -4.6, 9.6], "box_max": [29.4, -1.2, 13.8]},
-        {"name": "Side_Pi5_HDMI1", "box_min": [35.6, -4.6, 9.6], "box_max": [42.8, -1.2, 13.8]},
-        {"name": "Side_P33_LEDs", "box_min": [5.0, -4.6, 31.6], "box_max": [19.0, -1.2, 34.8]},
-        {"name": "Side_Witty_USBC", "box_min": [5.5, -4.6, 47.4], "box_max": [16.9, -1.2, 54.6]},
+        {"name": "Side_Pi5_USBC", "box_min": [6.5, y_m_probe0, 9.6], "box_max": [15.9, y_m_probe1, 14.5]},
+        {"name": "Side_Pi5_HDMI0", "box_min": [22.2, y_m_probe0, 9.6], "box_max": [29.4, y_m_probe1, 13.8]},
+        {"name": "Side_Pi5_HDMI1", "box_min": [35.6, y_m_probe0, 9.6], "box_max": [42.8, y_m_probe1, 13.8]},
+        {"name": "Side_P33_LEDs", "box_min": [5.0, y_m_probe0, 31.6], "box_max": [19.0, y_m_probe1, 34.8]},
+        {"name": "Side_Witty_USBC", "box_min": [5.5, y_m_probe0, 47.4], "box_max": [16.9, y_m_probe1, 54.6]},
         {"name": "Rear_MicroSD", "box_min": [-4.6, 21.8, 5.8], "box_max": [-1.2, 34.2, 9.6]},
         {"name": "Rear_Pi5_PSW_STAT", "box_min": [-4.6, 12.6, 9.6], "box_max": [-1.2, 20.4, 13.6]},
         {"name": "Rear_Witty_KF350", "box_min": [-4.6, 10.5, 47.4], "box_max": [-1.2, 19.0, 58.2]},
@@ -737,7 +860,7 @@ def main() -> int:
     for ix in range(3):
         vx = 36.8 + ix * 5.5
         ports_spec.append(
-            {"name": f"Side_YPlus_Vent_{ix}", "box_min": [vx, 57.0, 18.5], "box_max": [vx + 2.4, 60.5, 41.5]}
+            {"name": f"Side_YPlus_Vent_{ix}", "box_min": [vx, y_p_probe0, 18.5], "box_max": [vx + 2.4, y_p_probe1, 41.5]}
         )
     for ix in range(10):
         vx = 14.3 + ix * 5.5
@@ -746,19 +869,51 @@ def main() -> int:
         )
     (out_dir / "verify_ports.json").write_text(json.dumps(ports_spec, indent=2), encoding="utf-8")
 
-    # Min clearance checks (dovetail keys vs Mid/Lid open tracks, female sockets vs pins, Lid bosses vs plugs)
+    # Min clearance checks (dovetail keys, bayonet cam pins, S2 collet stack, Lid bosses)
     clearance_checks = []
     for kn in docked_key_names:
         for s in ("Enclosure_Mid", "Enclosure_Lid"):
-            clearance_checks.append([kn, s, 0.07])
-    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid", 0.07])
-    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid_Node2", 0.07])
+            clearance_checks.append([kn, s, 0.16])
+    for pn, kn, sh in pin_to_key_pairs:
+        clearance_checks.append([pn, sh, 0.015])
+        clearance_checks.append([pn, kn, 0.015])
+    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid", 0.16])
+    clearance_checks.append(["Dovetail_Key_Dual_Docked", "Enclosure_Mid_Node2", 0.16])
     for idx in range(len(MOUNT_HOLES)):
-        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.09])
-        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.09])
-        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.09])
+        clearance_checks.append([docked_st1_names[idx], "Enclosure_Base", 0.00])
+        clearance_checks.append([docked_st2_names[idx], docked_st1_names[idx], 0.00])
+        clearance_checks.append([docked_plug_names[idx], docked_st2_names[idx], 0.00])
         clearance_checks.append([docked_plug_names[idx], "Enclosure_Lid", 0.28])
     (out_dir / "verify_clearance.json").write_text(json.dumps(clearance_checks, indent=2), encoding="utf-8")
+    (out_dir / "verify_d1.json").write_text(json.dumps(d1_specs, indent=2), encoding="utf-8")
+
+    s2_specs = []
+    for idx, (mx, my) in enumerate(MOUNT_HOLES):
+        s2_specs.append({
+            "label": f"S2_Base_Post_{idx}",
+            "base_obj": "Enclosure_Base",
+            "standoff_obj": "Standoff_T1_Single",
+            "plug_obj": "Standoff_T2_Single",
+            "ped_xy": [mx, my],
+            "z_ped_top": Z_PI5_BOT,
+            "standoff_h": SPACER1_H,
+            "pcb_th": P33_PCB_TH,
+            "pcb_hole_d": 2.0 * PCB_HOLE_R,
+            "cap_h": SPACER2_H,
+        })
+        s2_specs.append({
+            "label": f"S2_Mid_Post_{idx}",
+            "base_obj": docked_st1_names[idx],
+            "standoff_obj": "Standoff_T2_Single",
+            "plug_obj": "Locking_Plug_Single",
+            "ped_xy": [mx, my],
+            "z_ped_top": Z_P33_BOT,
+            "standoff_h": SPACER2_H,
+            "pcb_th": WITTY_PCB_TH,
+            "pcb_hole_d": 2.0 * PCB_HOLE_R,
+            "cap_h": PLUG_CAP_H,
+        })
+    (out_dir / "verify_s2.json").write_text(json.dumps(s2_specs, indent=2), encoding="utf-8")
 
     # Floor solid integrity check beneath all 4 Base female sockets (0.0..2.40 mm solid floor)
     post_checks = [

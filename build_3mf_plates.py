@@ -11,14 +11,25 @@ from __future__ import annotations
 import json
 import os
 import struct
+import sys
 import uuid
 import zipfile
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+_LOCAL_SCRIPTS = Path(__file__).resolve().parent / "scripts"
+_SKILL_SCRIPTS = (
+    _LOCAL_SCRIPTS
+    if _LOCAL_SCRIPTS.is_dir()
+    else Path.home() / ".gemini" / "config" / "skills" / "freecad-electronics-enclosure" / "scripts"
+)
+if str(_SKILL_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SKILL_SCRIPTS))
+from export_bambu_3mf import get_brim_rule, patch_engineering_project_settings  # noqa: E402
+
 REPO_SLUG = "rpi5_p33_wittypi5_enclosure"
-DEFAULT_DATE = "2026-12-05"
+DEFAULT_DATE = "2026-12-15"
 CREATION_DATE = "2026-12-03"
 APP_VERSION = "BambuStudio-02.09.02.62"
 PLATE_SIZE_MM = 256.0
@@ -71,30 +82,50 @@ PART_SPECS: tuple[PartSpec, ...] = (
         stl_stem="Enclosure_Base",
         extruder=1,
         plate=1,
-        positions=((64.0, 68.0),),
+        positions=((68.0, 72.0),),
     ),
     PartSpec(
         name="Enclosure_Mid",
         stl_stem="Enclosure_Mid",
         extruder=1,
         plate=1,
-        positions=((64.0, 148.0),),
+        positions=((180.0, 72.0),),
     ),
     PartSpec(
         name="Enclosure_Lid",
         stl_stem="Enclosure_Lid_PrintOrientation",
         extruder=1,
         plate=1,
-        positions=((174.0, 206.0),),
+        positions=((68.0, 160.0),),
     ),
     PartSpec(
-        name="Dovetail_Key_Single",
-        stl_stem="Dovetail_Keys_Single_Plate_3x",
+        name="Dovetail_Key_Bayonet",
+        stl_stem="Dovetail_Keys_Bayonet_Plate_3x",
         extruder=1,
         plate=1,
-        positions=((64.0, 238.0), (64.0, 222.0), (64.0, 206.0)),
-        rotation="rot_ymin_to_zmin",
+        positions=((68.0, 238.0), (68.0, 220.0), (160.0, 238.0)),
+        rotation="rot_z90",
         assert_key_flat=True,
+        wall_loops=6,
+        split_component=0,
+    ),
+    PartSpec(
+        name="Dovetail_Bayonet_CamPin",
+        stl_stem="Dovetail_Bayonet_CamPins_Plate_6x",
+        extruder=2,
+        plate=1,
+        positions=(
+            (132.0, 222.0),
+            (146.0, 222.0),
+            (160.0, 222.0),
+            (174.0, 222.0),
+            (188.0, 222.0),
+            (114.0, 238.0),
+        ),
+        brim_type="no_brim",
+        brim_width=0.0,
+        brim_object_gap=None,
+        wall_loops=6,
         split_component=0,
     ),
     PartSpec(
@@ -102,7 +133,7 @@ PART_SPECS: tuple[PartSpec, ...] = (
         stl_stem="Rigid_Feet_Plate_4x",
         extruder=1,
         plate=1,
-        positions=((236.0, 238.0), (236.0, 220.0), (236.0, 202.0), (236.0, 184.0)),
+        positions=((212.0, 201.0), (232.0, 201.0), (212.0, 224.0), (232.0, 224.0)),
         split_component=0,
     ),
     PartSpec(
@@ -111,16 +142,16 @@ PART_SPECS: tuple[PartSpec, ...] = (
         extruder=2,
         plate=1,
         positions=(
-            (134.0, 148.0),
-            (157.0, 148.0),
-            (180.0, 148.0),
-            (134.0, 125.0),
-            (157.0, 125.0),
-            (180.0, 125.0),
+            (136.0, 129.0),
+            (160.0, 129.0),
+            (184.0, 129.0),
+            (208.0, 129.0),
+            (232.0, 129.0),
+            (136.0, 153.0),
         ),
         brim_type="outer_only",
         brim_width=8.0,
-        brim_object_gap=0.0,
+        brim_object_gap=0.10,
         wall_loops=3,
         slow_pin_z_range=(19.80, 26.10),
         split_component=0,
@@ -131,16 +162,16 @@ PART_SPECS: tuple[PartSpec, ...] = (
         extruder=2,
         plate=1,
         positions=(
-            (134.0, 96.0),
-            (157.0, 96.0),
-            (180.0, 96.0),
-            (134.0, 73.0),
-            (157.0, 73.0),
-            (180.0, 73.0),
+            (160.0, 153.0),
+            (184.0, 153.0),
+            (208.0, 153.0),
+            (232.0, 153.0),
+            (136.0, 177.0),
+            (160.0, 177.0),
         ),
         brim_type="outer_only",
         brim_width=8.0,
-        brim_object_gap=0.0,
+        brim_object_gap=0.10,
         wall_loops=3,
         slow_pin_z_range=(14.80, 21.20),
         split_component=0,
@@ -151,16 +182,16 @@ PART_SPECS: tuple[PartSpec, ...] = (
         extruder=2,
         plate=1,
         positions=(
-            (206.0, 140.0),
-            (224.0, 140.0),
-            (206.0, 122.0),
-            (224.0, 122.0),
-            (206.0, 104.0),
-            (224.0, 104.0),
+            (184.0, 177.0),
+            (208.0, 177.0),
+            (232.0, 177.0),
+            (136.0, 201.0),
+            (160.0, 201.0),
+            (184.0, 201.0),
         ),
         brim_type="outer_only",
-        brim_width=5.0,
-        brim_object_gap=0.08,
+        brim_width=8.0,
+        brim_object_gap=0.10,
         wall_loops=3,
         slow_pin_z_range=(2.00, 8.20),
         split_component=0,
@@ -316,16 +347,39 @@ def _split_connected_components(
     return [(v, t) for _, v, t in components]
 
 
+def _spec_brim(spec: PartSpec, mode: str) -> tuple[str, float, float | None]:
+    role_map = {
+        "Enclosure_Base": "shell",
+        "Enclosure_Mid": "shell",
+        "Enclosure_Lid": "shell",
+        "Dovetail_Key_Bayonet": "d1_key",
+        "Dovetail_Bayonet_CamPin": "d1_cam_pin",
+        "Standoff_20mm": "s2_standoff",
+        "Standoff_15mm": "s2_standoff",
+        "Locking_Plug": "s2_locking_plug",
+        "TPU_Foot": "tpu_foot",
+    }
+    role = role_map.get(spec.name)
+    if role is not None:
+        bt, bw, bg = get_brim_rule(role, mode=mode)
+        return (bt, bw, None if bw <= 0.0 else bg)
+    return (spec.brim_type, spec.brim_width, spec.brim_object_gap)
+
+
 def _assert_key_flat(name: str, mesh: MeshData) -> None:
-    """Assert 11.60 mm wide dovetail face is flat on Z=0 and 7.60 mm face is up (+Z)."""
+    """Assert wide chamfered dovetail base is flat on Z=0 and narrow (<= 7.80 mm) face is up (+Z)."""
     zs = [v[2] for v in mesh.vertices]
     zmin, zmax = min(zs), max(zs)
     y_bot = [v[1] for v in mesh.vertices if abs(v[2] - zmin) < 0.05]
     y_top = [v[1] for v in mesh.vertices if abs(v[2] - zmax) < 0.05]
     w_bot = (max(y_bot) - min(y_bot)) if y_bot else 0.0
     w_top = (max(y_top) - min(y_top)) if y_top else 0.0
-    assert w_bot >= 11.50, f"{name}: wide bottom face expected >= 11.50 mm, got {w_bot:.2f} mm"
-    assert w_top <= 7.70, f"{name}: narrow top face expected <= 7.70 mm, got {w_top:.2f} mm"
+    assert w_bot >= 9.50 and mesh.dy >= 10.50, (
+        f"{name}: wide bottom face expected >= 9.50 mm (dy >= 10.50 mm), got w_bot={w_bot:.2f}, dy={mesh.dy:.2f}"
+    )
+    assert w_top <= 7.80 and w_bot > w_top + 1.50, (
+        f"{name}: narrow top face expected <= 7.80 mm, got w_bot={w_bot:.2f}, w_top={w_top:.2f}"
+    )
 
 
 def _load_meshes(stl_dir: Path) -> dict[str, MeshData]:
@@ -354,13 +408,14 @@ def _load_meshes(stl_dir: Path) -> dict[str, MeshData]:
     return meshes
 
 
-def _verify_plate_layout(meshes: dict[str, MeshData]) -> None:
+def _verify_plate_layout(meshes: dict[str, MeshData], mode: str = "pla") -> None:
     """Assert zero 2D overlaps (including brims + margin) and safe X1C bed bounds."""
     plate1_boxes: list[tuple[str, float, float, float, float]] = []
     plate2_boxes: list[tuple[str, float, float, float, float]] = []
     for spec in PART_SPECS:
         mesh = meshes[spec.name]
-        pad = spec.brim_width if spec.brim_type != "no_brim" else 0.0
+        bt, bw, _ = _spec_brim(spec, mode)
+        pad = bw if bt != "no_brim" else 0.0
         for idx, (cx, cy) in enumerate(spec.positions):
             x0 = cx - mesh.dx / 2.0 - pad
             x1 = cx + mesh.dx / 2.0 + pad
@@ -416,7 +471,7 @@ def _encode_png(width: int, height: int, rgb_buf: bytearray) -> bytes:
     return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
 
 
-def _render_plate_png(plate: int, size: int, meshes: dict[str, MeshData]) -> bytes:
+def _render_plate_png(plate: int, size: int, meshes: dict[str, MeshData], mode: str = "pla") -> bytes:
     """Render a top-down Bambu Studio bed-grid thumbnail for `plate`."""
     bg = (240, 244, 248)
     grid_c = (218, 224, 232)
@@ -460,15 +515,16 @@ def _render_plate_png(plate: int, size: int, meshes: dict[str, MeshData]) -> byt
         _set_px(size - 1, k, border_c)
 
     for spec in PART_SPECS:
-        if spec.plate != plate or spec.brim_type == "no_brim" or spec.brim_width <= 0:
+        bt, bw, _ = _spec_brim(spec, mode)
+        if spec.plate != plate or bt == "no_brim" or bw <= 0:
             continue
         mesh = meshes[spec.name]
         for cx, cy in spec.positions:
             _fill_rect(
-                cx - mesh.dx / 2.0 - spec.brim_width,
-                cy - mesh.dy / 2.0 - spec.brim_width,
-                cx + mesh.dx / 2.0 + spec.brim_width,
-                cy + mesh.dy / 2.0 + spec.brim_width,
+                cx - mesh.dx / 2.0 - bw,
+                cy - mesh.dy / 2.0 - bw,
+                cx + mesh.dx / 2.0 + bw,
+                cy + mesh.dy / 2.0 + bw,
                 brim_fill,
                 brim_edge,
             )
@@ -583,7 +639,7 @@ def _model_rels_xml(obj_count: int) -> str:
     return "\n".join(lines)
 
 
-def _model_settings_xml(plate1_name: str, meshes: dict[str, MeshData]) -> str:
+def _model_settings_xml(plate1_name: str, meshes: dict[str, MeshData], mode: str = "pla") -> str:
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', "<config>"]
     for obj_index, spec in enumerate(PART_SPECS, start=1):
         wrap_id = 2 * obj_index
@@ -591,16 +647,17 @@ def _model_settings_xml(plate1_name: str, meshes: dict[str, MeshData]) -> str:
         mesh = meshes[spec.name]
         face_count = len(mesh.triangles)
         ox, oy, oz = mesh.dx / 2.0, mesh.dy / 2.0, mesh.dz / 2.0
+        bt, bw, bg = _spec_brim(spec, mode)
 
         lines.extend([
             f'  <object id="{wrap_id}">',
             f'    <metadata key="name" value="{spec.name}"/>',
-            f'    <metadata key="brim_type" value="{spec.brim_type}"/>',
+            f'    <metadata key="brim_type" value="{bt}"/>',
         ])
-        if spec.brim_object_gap is not None:
-            lines.append(f'    <metadata key="brim_object_gap" value="{spec.brim_object_gap:g}"/>')
-        if spec.brim_width > 0:
-            lines.append(f'    <metadata key="brim_width" value="{spec.brim_width:g}"/>')
+        if bg is not None:
+            lines.append(f'    <metadata key="brim_object_gap" value="{bg:g}"/>')
+        if bw > 0:
+            lines.append(f'    <metadata key="brim_width" value="{bw:g}"/>')
         lines.append(f'    <metadata key="extruder" value="{spec.extruder}"/>')
         if spec.wall_loops is not None:
             lines.append(f'    <metadata key="wall_loops" value="{spec.wall_loops}"/>')
@@ -757,6 +814,7 @@ def _rebuild_3mf(
     plate1_name: str,
     meshes: dict[str, MeshData],
     thumbs: dict[str, bytes],
+    mode: str = "pla",
 ) -> None:
     preserved_files = (
         "[Content_Types].xml",
@@ -767,6 +825,10 @@ def _rebuild_3mf(
     )
     with zipfile.ZipFile(dest_path, "r") as zin:
         preserved = {name: zin.read(name) for name in preserved_files}
+    if mode != "pla":
+        preserved["Metadata/project_settings.config"] = patch_engineering_project_settings(
+            preserved["Metadata/project_settings.config"], polymer=mode, preserve_tpu_slot=True
+        )
 
     tmp_path = dest_path.with_suffix(".3mf.tmp")
     with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
@@ -779,7 +841,7 @@ def _rebuild_3mf(
         for obj_index, spec in enumerate(PART_SPECS, start=1):
             zout.writestr(f"3D/Objects/object_{obj_index}.model", _object_model_xml(obj_index, meshes[spec.name]))
 
-        zout.writestr("Metadata/model_settings.config", _model_settings_xml(plate1_name, meshes))
+        zout.writestr("Metadata/model_settings.config", _model_settings_xml(plate1_name, meshes, mode=mode))
         zout.writestr("Metadata/layer_config_ranges.xml", _layer_config_ranges_xml())
         zout.writestr("Metadata/cut_information.xml", _cut_information_xml(len(PART_SPECS)))
         zout.writestr("Metadata/plate_1.json", _plate_json(1, meshes))
@@ -794,28 +856,28 @@ def _rebuild_3mf(
 def main() -> int:
     proj_dir = Path(__file__).resolve().parent
     meshes = _load_meshes(proj_dir / "stl")
-    _verify_plate_layout(meshes)
-
-    p1_512 = _render_plate_png(1, 512, meshes)
-    p1_128 = _render_plate_png(1, 128, meshes)
-    p2_512 = _render_plate_png(2, 512, meshes)
-    p2_128 = _render_plate_png(2, 128, meshes)
-    thumbs = {
-        "Metadata/plate_1.png": p1_512,
-        "Metadata/plate_1_small.png": p1_128,
-        "Metadata/plate_no_light_1.png": p1_512,
-        "Metadata/top_1.png": p1_512,
-        "Metadata/pick_1.png": p1_128,
-        "Metadata/plate_2.png": p2_512,
-        "Metadata/plate_2_small.png": p2_128,
-        "Metadata/plate_no_light_2.png": p2_512,
-        "Metadata/top_2.png": p2_512,
-        "Metadata/pick_2.png": p2_128,
-    }
 
     for filename, title, plate1_name in TARGET_3MFS:
+        mode = "asa" if "Engineering" in filename else "pla"
+        _verify_plate_layout(meshes, mode=mode)
+        p1_512 = _render_plate_png(1, 512, meshes, mode=mode)
+        p1_128 = _render_plate_png(1, 128, meshes, mode=mode)
+        p2_512 = _render_plate_png(2, 512, meshes, mode=mode)
+        p2_128 = _render_plate_png(2, 128, meshes, mode=mode)
+        thumbs = {
+            "Metadata/plate_1.png": p1_512,
+            "Metadata/plate_1_small.png": p1_128,
+            "Metadata/plate_no_light_1.png": p1_512,
+            "Metadata/top_1.png": p1_512,
+            "Metadata/pick_1.png": p1_128,
+            "Metadata/plate_2.png": p2_512,
+            "Metadata/plate_2_small.png": p2_128,
+            "Metadata/plate_no_light_2.png": p2_512,
+            "Metadata/top_2.png": p2_512,
+            "Metadata/pick_2.png": p2_128,
+        }
         dest = proj_dir / filename
-        _rebuild_3mf(dest, title, plate1_name, meshes, thumbs)
+        _rebuild_3mf(dest, title, plate1_name, meshes, thumbs, mode=mode)
         print(f"Updated 3MF: {dest.name} ({dest.stat().st_size} bytes)")
     return 0
 
