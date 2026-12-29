@@ -89,6 +89,22 @@ _REV4_UNIVERSAL_PARAMS: dict[str, Any] = {
     "collet_pin_collar_max_r": 1.24,    # Dia 2.48 mm strict M2.5 guardrail
     "collet_plug_cap_r": 2.80,          # Dia 5.60 x 2.00 mm cap
     "collet_plug_cap_h": 2.00,
+    # Rev 4 Modular Split Dovetail Couplers & Vertical Stacking (2026-12-15)
+    "coupler_dx_sec": 4.00,
+    "coupler_w_inner_sec": 8.00,
+    "coupler_w_outer_sec": 11.20,
+    "coupler_mouth_bevel_sec": 0.40,
+    "coupler_tol_y_sec": 0.30,
+    "coupler_w_male_neck": 7.64,
+    "coupler_w_male_tip": 10.60,
+    "coupler_female_body_w": 20.00,
+    "coupler_spine_th": 3.60,
+    "coupler_neck_standoff": 0.20,
+    "coupler_stop_shelf_h": 2.40,
+    "coupler_air_gap": 8.00,
+    "coupler_corner_riser_od": 10.00,
+    "coupler_corner_riser_plug_h": 1.80,
+    "coupler_corner_riser_plug_clr": 0.30,
 }
 _REV3_SHARED_PARAMS = _REV4_UNIVERSAL_PARAMS  # Backward-compatible alias
 
@@ -2370,3 +2386,1025 @@ def dock_collet_locking_plug(
 ) -> Part.Shape:
     """Flip local Hardened S2 locking plug upside-down so cap bottom seats flush on `z_pcb_top`."""
     return dock_locking_plug(plug_local, x, y, z_pcb_top, cap_h=cap_h)
+
+
+# ---------------------------------------------------------------------------
+# Rev 4 Modular Clustering Primitives (2026-12-15: Split Couplers & Vertical Stacking)
+# ---------------------------------------------------------------------------
+def cluster_pitch_split(
+    out_span: float,
+    dx_wing: float = 5.00,
+    neck_standoff: float = 0.20,
+    dx_sec: float = 4.00,
+    spine_th: float = 3.60,
+) -> float:
+    """Return center-to-center pitch for horizontal split-coupler mating (`out_span + 18.00 mm`)."""
+    return float(out_span + 2.0 * dx_wing + 2.0 * neck_standoff + dx_sec + spine_th)
+
+
+def _make_primary_dovetail_prism(
+    z0: float,
+    z1: float,
+    w_outer_key: float,
+    w_inner_key: float,
+    dx_wing: float,
+    tol_y: float,
+    bed_chamfer: float,
+    lead_chamfer: float,
+) -> Part.Shape:
+    """Build primary Rev 4 dovetail prism (`y = tol_y..dx_wing`, `Z = z0..z1`) with bed & lead-in chamfers."""
+    if z1 <= z0:
+        raise ValueError(f"Primary dovetail z1 ({z1}) must exceed z0 ({z0})")
+    key_depth = dx_wing - tol_y
+    half_out = w_outer_key / 2.0
+    half_in = w_inner_key / 2.0
+    slope = (half_out - half_in) / key_depth
+
+    if bed_chamfer > 0.0:
+        dy_ch = bed_chamfer / (1.0 + slope)
+        x_bot = half_out - bed_chamfer
+        x_hit = half_out - slope * dy_ch
+        y_hit = tol_y + dy_ch
+        pts = [
+            FreeCAD.Vector(-x_bot, tol_y, z0),
+            FreeCAD.Vector(x_bot, tol_y, z0),
+            FreeCAD.Vector(x_hit, y_hit, z0),
+            FreeCAD.Vector(half_in, dx_wing, z0),
+            FreeCAD.Vector(-half_in, dx_wing, z0),
+            FreeCAD.Vector(-x_hit, y_hit, z0),
+        ]
+    else:
+        pts = [
+            FreeCAD.Vector(-half_out, tol_y, z0),
+            FreeCAD.Vector(half_out, tol_y, z0),
+            FreeCAD.Vector(half_in, dx_wing, z0),
+            FreeCAD.Vector(-half_in, dx_wing, z0),
+        ]
+    pts.append(pts[0])
+    solid = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0.0, 0.0, z1 - z0))
+
+    if lead_chamfer > 0.0:
+        lead_yz = [
+            FreeCAD.Vector(-half_out - 0.5, dx_wing - lead_chamfer, z0 - 0.10),
+            FreeCAD.Vector(-half_out - 0.5, dx_wing + 0.20, z0 - 0.10),
+            FreeCAD.Vector(-half_out - 0.5, dx_wing + 0.20, z0 + lead_chamfer + 0.10),
+            FreeCAD.Vector(-half_out - 0.5, dx_wing - lead_chamfer, z0 - 0.10),
+        ]
+        solid = solid.cut(
+            Part.Face(Part.makePolygon(lead_yz)).extrude(FreeCAD.Vector(2.0 * (half_out + 0.5), 0.0, 0.0))
+        )
+        for sx in (-1.0, 1.0):
+            side_xy = [
+                FreeCAD.Vector(sx * (half_out - 0.60), tol_y, z0 - 0.10),
+                FreeCAD.Vector(sx * (half_out + 0.50), tol_y, z0 - 0.10),
+                FreeCAD.Vector(sx * (half_out + 0.50), tol_y, z0 + lead_chamfer + 0.30),
+                FreeCAD.Vector(sx * (half_out - 0.60), tol_y, z0 - 0.10),
+            ]
+            solid = solid.cut(
+                Part.Face(Part.makePolygon(side_xy)).extrude(FreeCAD.Vector(0.0, key_depth + 0.20, 0.0))
+            )
+    return solid
+
+
+def _make_subtle_teardrop_cyl_y(
+    x: float,
+    y_start: float,
+    length: float,
+    r: float,
+    z_center: float,
+    apex_sign: int,
+    cap_extra: float = 0.35,
+) -> Part.Shape:
+    """Build a horizontal -Y cylinder with a subtle 45-deg roof peak capped at `r + cap_extra`."""
+    y_dir = FreeCAD.Vector(0.0, -1.0, 0.0)
+    cyl = Part.makeCylinder(r, length, FreeCAD.Vector(x, y_start, z_center), y_dir)
+    if cap_extra <= 1e-4 or apex_sign == 0:
+        return cyl
+    rt2 = math.sqrt(2.0)
+    dx_tan = r / rt2
+    z_tan = z_center + apex_sign * (r / rt2)
+    z_apex_full = z_center + apex_sign * (r * rt2)
+    z_cap = z_center + apex_sign * (r + cap_extra)
+    if abs(z_cap - z_center) < abs(z_apex_full - z_center):
+        dx_cap = abs(z_apex_full - z_cap)
+        pts = [
+            FreeCAD.Vector(x, y_start, z_center),
+            FreeCAD.Vector(x - dx_tan, y_start, z_tan),
+            FreeCAD.Vector(x - dx_cap, y_start, z_cap),
+            FreeCAD.Vector(x + dx_cap, y_start, z_cap),
+            FreeCAD.Vector(x + dx_tan, y_start, z_tan),
+            FreeCAD.Vector(x, y_start, z_center),
+        ]
+    else:
+        pts = [
+            FreeCAD.Vector(x, y_start, z_center),
+            FreeCAD.Vector(x - dx_tan, y_start, z_tan),
+            FreeCAD.Vector(x, y_start, z_apex_full),
+            FreeCAD.Vector(x + dx_tan, y_start, z_tan),
+            FreeCAD.Vector(x, y_start, z_center),
+        ]
+    crown = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0.0, -length, 0.0))
+    return cyl.fuse(crown)
+
+
+def _make_keyhole_with_peak_y(
+    y_start: float,
+    length: float,
+    slot_w: float,
+    slot_l: float,
+    slot_corner_r: float,
+    z_center: float,
+    apex_sign: int,
+) -> Part.Shape:
+    """Build a vertical rounded-rect keyhole along -Y topped with a 45-deg roof peak along `apex_sign * Z`."""
+    keyhole = _make_rounded_rect_z(slot_w, slot_l, slot_corner_r, length, z0=0.0)
+    keyhole.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90.0)
+    keyhole.translate(FreeCAD.Vector(0.0, y_start, z_center))
+    if apex_sign == 0:
+        return keyhole
+
+    r_c = slot_corner_r
+    cx = slot_w / 2.0 - r_c
+    cy = slot_l / 2.0 - r_c
+    rt2 = math.sqrt(2.0)
+    x_tan = cx + r_c / rt2
+    z_tan = z_center + apex_sign * (cy + r_c / rt2)
+    z_apex = z_center + apex_sign * (cy + r_c / rt2 + x_tan)
+    peak_pts = [
+        FreeCAD.Vector(-cx, y_start, z_center + apex_sign * cy),
+        FreeCAD.Vector(-x_tan, y_start, z_tan),
+        FreeCAD.Vector(0.0, y_start, z_apex),
+        FreeCAD.Vector(x_tan, y_start, z_tan),
+        FreeCAD.Vector(cx, y_start, z_center + apex_sign * cy),
+        FreeCAD.Vector(-cx, y_start, z_center + apex_sign * cy),
+    ]
+    peak = Part.Face(Part.makePolygon(peak_pts)).extrude(FreeCAD.Vector(0.0, -length, 0.0))
+    return keyhole.fuse(peak)
+
+
+def _make_secondary_male_rail_y(
+    z0: float,
+    z1: float,
+    y_neck_start: float,
+    neck_standoff: float,
+    w_neck: float,
+    w_tip: float,
+    depth: float,
+    lead_chamfer: float = 0.80,
+) -> Part.Shape:
+    """Build standoff neck + secondary male dovetail rail (`0.4000` flank slope) with bottom lead-in."""
+    if z1 <= z0:
+        raise ValueError(f"Secondary male rail z1 ({z1}) must exceed z0 ({z0})")
+    y_rail_start = y_neck_start + neck_standoff
+    y_rail_end = y_rail_start + depth
+    hn = w_neck / 2.0
+    ht = w_tip / 2.0
+    pts = [
+        FreeCAD.Vector(-hn, y_neck_start, z0),
+        FreeCAD.Vector(hn, y_neck_start, z0),
+        FreeCAD.Vector(hn, y_rail_start, z0),
+        FreeCAD.Vector(ht, y_rail_end, z0),
+        FreeCAD.Vector(-ht, y_rail_end, z0),
+        FreeCAD.Vector(-hn, y_rail_start, z0),
+    ]
+    pts.append(pts[0])
+    solid = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0.0, 0.0, z1 - z0))
+
+    if lead_chamfer > 0.0:
+        # Outer tip face chamfer at z0
+        lead_yz = [
+            FreeCAD.Vector(-ht - 0.5, y_rail_end - lead_chamfer, z0 - 0.10),
+            FreeCAD.Vector(-ht - 0.5, y_rail_end + 0.20, z0 - 0.10),
+            FreeCAD.Vector(-ht - 0.5, y_rail_end + 0.20, z0 + lead_chamfer + 0.10),
+            FreeCAD.Vector(-ht - 0.5, y_rail_end - lead_chamfer, z0 - 0.10),
+        ]
+        solid = solid.cut(
+            Part.Face(Part.makePolygon(lead_yz)).extrude(FreeCAD.Vector(2.0 * (ht + 0.5), 0.0, 0.0))
+        )
+        # Slope-parallel flank lead-in chamfer at z0 (keeps neck & rail root crisp)
+        slope = (ht - hn) / depth
+        for sx in (-1.0, 1.0):
+            extrude_vec = FreeCAD.Vector(sx * slope * (depth + 0.40), depth + 0.40, 0.0)
+            y_in = y_rail_start - 0.20
+            x_in = sx * (hn - slope * 0.20)
+            xz_pts = [
+                FreeCAD.Vector(x_in - sx * lead_chamfer, y_in, z0 - 0.10),
+                FreeCAD.Vector(x_in + sx * 0.50, y_in, z0 - 0.10),
+                FreeCAD.Vector(x_in + sx * 0.50, y_in, z0 + lead_chamfer + 0.10),
+                FreeCAD.Vector(x_in - sx * lead_chamfer, y_in, z0 - 0.10),
+            ]
+            solid = solid.cut(Part.Face(Part.makePolygon(xz_pts)).extrude(extrude_vec))
+    return solid
+
+
+def _cut_secondary_female_channel_y(
+    body: Part.Shape,
+    y_mouth: float,
+    open_side: int,
+    dx_sec: float,
+    w_inner_sec: float,
+    w_outer_sec: float,
+    z_slot_min: float,
+    z_slot_max: float,
+    mouth_bevel: float = 0.40,
+    bevel_top: bool = True,
+    bevel_bottom: bool = False,
+) -> Part.Shape:
+    """Cut a slope-preserving secondary female dovetail channel along `open_side` (`+1` or `-1` Y)."""
+    if open_side not in (1, -1):
+        raise ValueError("open_side must be +1 or -1")
+    half_floor_ext, half_mouth_ext, overshoot = _dovetail_slot_half_widths(w_inner_sec, w_outer_sec, dx_sec)
+    # Channel floor sits `dx_sec` inward from `y_mouth` along `-open_side`
+    y_floor = y_mouth - open_side * dx_sec
+    y_face_floor = y_floor - open_side * overshoot
+    y_face_mouth = y_mouth + open_side * overshoot
+
+    p1 = FreeCAD.Vector(-half_floor_ext, y_face_floor, z_slot_min)
+    p2 = FreeCAD.Vector(-half_mouth_ext, y_face_mouth, z_slot_min)
+    p3 = FreeCAD.Vector(half_mouth_ext, y_face_mouth, z_slot_min)
+    p4 = FreeCAD.Vector(half_floor_ext, y_face_floor, z_slot_min)
+    slot = Part.Face(Part.makePolygon([p1, p2, p3, p4, p1])).extrude(
+        FreeCAD.Vector(0.0, 0.0, z_slot_max - z_slot_min)
+    )
+    out = body.cut(slot)
+
+    if mouth_bevel > 0.0:
+        slope = (w_outer_sec - w_inner_sec) / (2.0 * dx_sec)
+        over = 0.40
+        y0 = y_floor - open_side * over
+        du = dx_sec + 2.0 * over
+        for do_bev, z_end, z_dir in (
+            (bevel_top, z_slot_max, 1.0),
+            (bevel_bottom, z_slot_min, -1.0),
+        ):
+            if not do_bev:
+                continue
+            z_root = z_end - z_dir * mouth_bevel
+            z_over = z_end + z_dir * 0.20
+            for sx in (-1.0, 1.0):
+                x_in = sx * ((w_outer_sec / 2.0) + slope * over)
+                xz_pts = [
+                    FreeCAD.Vector(x_in, y0, z_root),
+                    FreeCAD.Vector(x_in + sx * mouth_bevel, y0, z_end),
+                    FreeCAD.Vector(x_in + sx * mouth_bevel, y0, z_over),
+                    FreeCAD.Vector(x_in - sx * 0.50, y0, z_over),
+                    FreeCAD.Vector(x_in - sx * 0.50, y0, z_root),
+                    FreeCAD.Vector(x_in, y0, z_root),
+                ]
+                extrude_vec = FreeCAD.Vector(-sx * slope * du, open_side * du, 0.0)
+                out = out.cut(Part.Face(Part.makePolygon(xz_pts)).extrude(extrude_vec))
+    return out
+
+
+def make_coupler_key_male(
+    height: float,
+    pin_zs: Sequence[float],
+    w_outer_key: float | None = None,
+    w_inner_key: float | None = None,
+    dx_wing: float = 5.00,
+    tol_y: float | None = None,
+    chamfer: float | None = None,
+    bed_chamfer: float | None = None,
+    pocket_d: float | None = None,
+    slot_w: float | None = None,
+    slot_l: float | None = None,
+    slot_corner_r: float | None = None,
+    dx_sec: float | None = None,
+    tol_y_sec: float | None = None,
+    w_male_neck: float | None = None,
+    w_male_tip: float | None = None,
+    neck_standoff: float | None = None,
+    stop_shelf_h: float | None = None,
+    base_stop_z: float = 0.0,
+    rail_clearance_z: float = 0.02,
+    enable_top_lock: bool = False,
+    top_lock_z: float | None = None,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build a Male Split Coupler Key in Y+ shell-bottom datum (`orient_dovetail_key_flat` compatible)."""
+    prof = get_material_profile(material_profile)
+    w_outer_key = float(prof["bayonet_key_w_outer"] if w_outer_key is None else w_outer_key)
+    w_inner_key = float(prof["bayonet_key_w_inner"] if w_inner_key is None else w_inner_key)
+    tol_y = float(prof["bayonet_key_tol_y"] if tol_y is None else tol_y)
+    chamfer = float(prof["bayonet_key_chamfer"] if chamfer is None else chamfer)
+    bed_chamfer = float(prof["bayonet_key_bed_chamfer"] if bed_chamfer is None else bed_chamfer)
+    pocket_d = float(prof["bayonet_key_pocket_d"] if pocket_d is None else pocket_d)
+    slot_w = float(prof["bayonet_slot_w"] if slot_w is None else slot_w)
+    slot_l = float(prof["bayonet_slot_l"] if slot_l is None else slot_l)
+    slot_corner_r = float(prof["bayonet_slot_corner_r"] if slot_corner_r is None else slot_corner_r)
+
+    dx_sec = float(prof["coupler_dx_sec"] if dx_sec is None else dx_sec)
+    tol_y_sec = float(prof["coupler_tol_y_sec"] if tol_y_sec is None else tol_y_sec)
+    w_male_neck = float(prof["coupler_w_male_neck"] if w_male_neck is None else w_male_neck)
+    w_male_tip = float(prof["coupler_w_male_tip"] if w_male_tip is None else w_male_tip)
+    neck_standoff = float(prof["coupler_neck_standoff"] if neck_standoff is None else neck_standoff)
+    stop_shelf_h = float(prof["coupler_stop_shelf_h"] if stop_shelf_h is None else stop_shelf_h)
+
+    z_prim_min = (base_stop_z + rail_clearance_z) if base_stop_z > 0.0 else 0.0
+    z_rail_min = max(z_prim_min, stop_shelf_h + rail_clearance_z)
+    rail_depth = dx_sec - tol_y_sec
+    y_rail_tip = dx_wing + neck_standoff + rail_depth
+    y_cbore_floor = dx_wing - float(prof["bayonet_key_pocket_depth"])  # 3.40 mm
+
+    primary = _make_primary_dovetail_prism(
+        z_prim_min, height, w_outer_key, w_inner_key, dx_wing, tol_y, bed_chamfer, chamfer
+    )
+    sec_rail = _make_secondary_male_rail_y(
+        z_rail_min, height, dx_wing, neck_standoff, w_male_neck, w_male_tip, rail_depth, lead_chamfer=chamfer
+    )
+    solid = primary.fuse(sec_rail)
+
+    y_neg = FreeCAD.Vector(0.0, -1.0, 0.0)
+    for zp in pin_zs:
+        if zp - pocket_d / 2.0 < z_prim_min + 0.10:
+            raise ValueError(
+                f"Male coupler pin_z={zp:.2f} too close to primary bottom z_prim_min={z_prim_min:.2f}"
+            )
+        tool_bore = Part.makeCylinder(
+            pocket_d / 2.0,
+            (y_rail_tip + 0.30) - y_cbore_floor,
+            FreeCAD.Vector(0.0, y_rail_tip + 0.30, zp),
+            y_neg,
+        )
+        keyhole = _make_rounded_rect_z(
+            slot_w, slot_l, slot_corner_r, (y_cbore_floor + 0.20) - (tol_y - 0.20), z0=0.0
+        )
+        keyhole.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90.0)
+        keyhole.translate(FreeCAD.Vector(0.0, y_cbore_floor + 0.20, zp))
+        solid = solid.cut(tool_bore).cut(keyhole)
+
+    if enable_top_lock:
+        z_top = (height - 4.0) if top_lock_z is None else float(top_lock_z)
+        if pin_zs and z_top - max(pin_zs) < 7.0:
+            raise ValueError(
+                f"Top lock z={z_top:.2f} must clear highest pin_z={max(pin_zs):.2f} by >= 7.0 mm"
+            )
+        solid = apply_dovetail_bayonet_socket(
+            solid,
+            center_u=0.0,
+            wall_outer=y_rail_tip,
+            z_lock=z_top,
+            side=1,
+            axis="y",
+            wall_th=y_rail_tip - tol_y,
+            corbel_dir="none",
+            verify_backing=False,
+            material_profile=material_profile,
+        )
+    return solid
+
+
+def make_coupler_key_female(
+    height: float,
+    pin_zs: Sequence[float],
+    w_outer_key: float | None = None,
+    w_inner_key: float | None = None,
+    dx_wing: float = 5.00,
+    tol_y: float | None = None,
+    chamfer: float | None = None,
+    bed_chamfer: float | None = None,
+    pocket_d: float | None = None,
+    slot_w: float | None = None,
+    slot_l: float | None = None,
+    slot_corner_r: float | None = None,
+    dx_sec: float | None = None,
+    w_inner_sec: float | None = None,
+    w_outer_sec: float | None = None,
+    mouth_bevel_sec: float | None = None,
+    female_body_w: float | None = None,
+    spine_th: float | None = None,
+    neck_standoff: float | None = None,
+    stop_shelf_h: float | None = None,
+    base_stop_z: float = 0.0,
+    rail_clearance_z: float = 0.02,
+    enable_top_lock: bool = False,
+    top_lock_z: float | None = None,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build a Proud Female Split Coupler Key in Y+ shell-bottom datum."""
+    prof = get_material_profile(material_profile)
+    w_outer_key = float(prof["bayonet_key_w_outer"] if w_outer_key is None else w_outer_key)
+    w_inner_key = float(prof["bayonet_key_w_inner"] if w_inner_key is None else w_inner_key)
+    tol_y = float(prof["bayonet_key_tol_y"] if tol_y is None else tol_y)
+    chamfer = float(prof["bayonet_key_chamfer"] if chamfer is None else chamfer)
+    bed_chamfer = float(prof["bayonet_key_bed_chamfer"] if bed_chamfer is None else bed_chamfer)
+    pocket_d = float(prof["bayonet_key_pocket_d"] if pocket_d is None else pocket_d)
+    slot_w = float(prof["bayonet_slot_w"] if slot_w is None else slot_w)
+    slot_l = float(prof["bayonet_slot_l"] if slot_l is None else slot_l)
+    slot_corner_r = float(prof["bayonet_slot_corner_r"] if slot_corner_r is None else slot_corner_r)
+
+    dx_sec = float(prof["coupler_dx_sec"] if dx_sec is None else dx_sec)
+    w_inner_sec = float(prof["coupler_w_inner_sec"] if w_inner_sec is None else w_inner_sec)
+    w_outer_sec = float(prof["coupler_w_outer_sec"] if w_outer_sec is None else w_outer_sec)
+    mouth_bevel_sec = float(prof["coupler_mouth_bevel_sec"] if mouth_bevel_sec is None else mouth_bevel_sec)
+    female_body_w = float(prof["coupler_female_body_w"] if female_body_w is None else female_body_w)
+    spine_th = float(prof["coupler_spine_th"] if spine_th is None else spine_th)
+    neck_standoff = float(prof["coupler_neck_standoff"] if neck_standoff is None else neck_standoff)
+    stop_shelf_h = float(prof["coupler_stop_shelf_h"] if stop_shelf_h is None else stop_shelf_h)
+
+    z_prim_min = (base_stop_z + rail_clearance_z) if base_stop_z > 0.0 else 0.0
+    y_body_in = dx_wing + neck_standoff          # 5.20 mm
+    y_channel_floor = y_body_in + spine_th       # 8.80 mm
+    y_body_out = y_channel_floor + dx_sec        # 12.80 mm
+    y_cbore_floor = dx_wing - float(prof["bayonet_key_pocket_depth"])  # 3.40 mm
+
+    primary = _make_primary_dovetail_prism(
+        z_prim_min,
+        height,
+        w_outer_key,
+        w_inner_key,
+        dx_wing,
+        tol_y,
+        bed_chamfer=0.0,
+        lead_chamfer=chamfer,
+    )
+    neck = Part.makeBox(
+        w_inner_key,
+        neck_standoff + 0.15,
+        height - z_prim_min,
+        FreeCAD.Vector(-w_inner_key / 2.0, dx_wing - 0.10, z_prim_min),
+    )
+    proud_body = Part.makeBox(
+        female_body_w,
+        y_body_out - y_body_in,
+        height,
+        FreeCAD.Vector(-female_body_w / 2.0, y_body_in, 0.0),
+    )
+    solid = primary.fuse(neck).fuse(proud_body)
+    solid = _cut_secondary_female_channel_y(
+        solid,
+        y_mouth=y_body_out,
+        open_side=1,
+        dx_sec=dx_sec,
+        w_inner_sec=w_inner_sec,
+        w_outer_sec=w_outer_sec,
+        z_slot_min=stop_shelf_h,
+        z_slot_max=height,
+        mouth_bevel=mouth_bevel_sec,
+        bevel_top=True,
+        bevel_bottom=False,
+    )
+
+    # Continuous 0.35 mm x 45-deg bed-edge chamfer around the build-plate footprint
+    # (Z=0.00 when upright base_stop_z==0.0; Z=height when top-down base_stop_z>0.0)
+    z_bed = 0.0 if base_stop_z <= 0.0 else height
+    z_in_dir = 1.0 if base_stop_z <= 0.0 else -1.0
+    if bed_chamfer > 0.0:
+        hw_b = female_body_w / 2.0
+        ch = bed_chamfer
+        z_out = z_bed - z_in_dir * 0.20
+        z_end = z_bed + z_in_dir * ch
+        # Outer X = +-10.0 cheeks (full Y = 5.20..12.80)
+        for sx in (-1.0, 1.0):
+            x_e = sx * hw_b
+            x_i = x_e - sx * ch
+            x_o = x_e + sx * 0.20
+            pts_xz = [
+                FreeCAD.Vector(x_i, y_body_in - 0.20, z_out),
+                FreeCAD.Vector(x_o, y_body_in - 0.20, z_out),
+                FreeCAD.Vector(x_o, y_body_in - 0.20, z_end),
+                FreeCAD.Vector(x_i, y_body_in - 0.20, z_out),
+            ]
+            # Wait: bevel removes corner (x_e, z_bed) -> triangle (x_i, z_bed), (x_e, z_end), (x_o, z_out)
+            pts_xz = [
+                FreeCAD.Vector(x_i, y_body_in - 0.20, z_bed),
+                FreeCAD.Vector(x_e, y_body_in - 0.20, z_end),
+                FreeCAD.Vector(x_o, y_body_in - 0.20, z_end),
+                FreeCAD.Vector(x_o, y_body_in - 0.20, z_out),
+                FreeCAD.Vector(x_i, y_body_in - 0.20, z_out),
+                FreeCAD.Vector(x_i, y_body_in - 0.20, z_bed),
+            ]
+            solid = solid.cut(
+                Part.Face(Part.makePolygon(pts_xz)).extrude(
+                    FreeCAD.Vector(0.0, (y_body_out - y_body_in) + 0.40, 0.0)
+                )
+            )
+        # Front Y = 12.80 cheeks outside channel mouth bevel (|X| >= w_inner_sec/2 + mouth_bevel_sec)
+        x_ch_clear = w_inner_sec / 2.0 + mouth_bevel_sec
+        for x_s0, x_s1 in ((-hw_b - 0.20, -x_ch_clear), (x_ch_clear, hw_b + 0.20)):
+            if x_s1 <= x_s0 + 1e-4:
+                continue
+            pts_yz = [
+                FreeCAD.Vector(x_s0, y_body_out - ch, z_bed),
+                FreeCAD.Vector(x_s0, y_body_out, z_end),
+                FreeCAD.Vector(x_s0, y_body_out + 0.20, z_end),
+                FreeCAD.Vector(x_s0, y_body_out + 0.20, z_out),
+                FreeCAD.Vector(x_s0, y_body_out - ch, z_out),
+                FreeCAD.Vector(x_s0, y_body_out - ch, z_bed),
+            ]
+            solid = solid.cut(Part.Face(Part.makePolygon(pts_yz)).extrude(FreeCAD.Vector(x_s1 - x_s0, 0.0, 0.0)))
+        # Rear Y = 5.20 body shoulders outside primary neck (|X| >= w_inner_key/2)
+        for x_s0, x_s1 in ((-hw_b - 0.20, -w_inner_key / 2.0), (w_inner_key / 2.0, hw_b + 0.20)):
+            if x_s1 <= x_s0 + 1e-4:
+                continue
+            pts_yz = [
+                FreeCAD.Vector(x_s0, y_body_in + ch, z_bed),
+                FreeCAD.Vector(x_s0, y_body_in, z_end),
+                FreeCAD.Vector(x_s0, y_body_in - 0.20, z_end),
+                FreeCAD.Vector(x_s0, y_body_in - 0.20, z_out),
+                FreeCAD.Vector(x_s0, y_body_in + ch, z_out),
+                FreeCAD.Vector(x_s0, y_body_in + ch, z_bed),
+            ]
+            solid = solid.cut(Part.Face(Part.makePolygon(pts_yz)).extrude(FreeCAD.Vector(x_s1 - x_s0, 0.0, 0.0)))
+        # Primary dovetail Y = tol_y back edge at z_bed
+        half_out = w_outer_key / 2.0
+        pts_back = [
+            FreeCAD.Vector(-half_out - 0.20, tol_y + ch, z_bed),
+            FreeCAD.Vector(-half_out - 0.20, tol_y, z_end),
+            FreeCAD.Vector(-half_out - 0.20, tol_y - 0.20, z_end),
+            FreeCAD.Vector(-half_out - 0.20, tol_y - 0.20, z_out),
+            FreeCAD.Vector(-half_out - 0.20, tol_y + ch, z_out),
+            FreeCAD.Vector(-half_out - 0.20, tol_y + ch, z_bed),
+        ]
+        solid = solid.cut(
+            Part.Face(Part.makePolygon(pts_back)).extrude(FreeCAD.Vector(2.0 * (half_out + 0.20), 0.0, 0.0))
+        )
+        if base_stop_z > 0.0:
+            # Slope-parallel primary dovetail flank bed-chamfers at Z = height
+            key_depth = dx_wing - tol_y
+            slope_p = (w_outer_key - w_inner_key) / (2.0 * key_depth)
+            for sx in (-1.0, 1.0):
+                y0_f = tol_y - 0.20
+                x0_f = sx * (half_out + slope_p * 0.20)
+                xz_f = [
+                    FreeCAD.Vector(x0_f - sx * ch, y0_f, z_bed),
+                    FreeCAD.Vector(x0_f, y0_f, z_end),
+                    FreeCAD.Vector(x0_f + sx * 0.30, y0_f, z_end),
+                    FreeCAD.Vector(x0_f + sx * 0.30, y0_f, z_out),
+                    FreeCAD.Vector(x0_f - sx * ch, y0_f, z_out),
+                    FreeCAD.Vector(x0_f - sx * ch, y0_f, z_bed),
+                ]
+                extrude_f = FreeCAD.Vector(-sx * slope_p * (key_depth + 0.40), key_depth + 0.40, 0.0)
+                solid = solid.cut(Part.Face(Part.makePolygon(xz_f)).extrude(extrude_f))
+
+    # Keyhole roof peaks & subtle 45-deg bore teardrop crowns point +Z_print
+    apex_sign = 1 if base_stop_z <= 0.0 else -1
+    for zp in pin_zs:
+        if zp - (pocket_d / 2.0 + 0.35) < z_prim_min + 0.05:
+            raise ValueError(
+                f"Female coupler pin_z={zp:.2f} too close to primary bottom z_prim_min={z_prim_min:.2f}"
+            )
+        tool_bore = _make_subtle_teardrop_cyl_y(
+            x=0.0,
+            y_start=y_channel_floor + 0.30,
+            length=(y_channel_floor + 0.30) - y_cbore_floor,
+            r=pocket_d / 2.0,
+            z_center=zp,
+            apex_sign=apex_sign,
+            cap_extra=0.35,
+        )
+        keyhole = _make_keyhole_with_peak_y(
+            y_start=y_cbore_floor + 0.20,
+            length=(y_cbore_floor + 0.20) - (tol_y - 0.20),
+            slot_w=slot_w,
+            slot_l=slot_l,
+            slot_corner_r=slot_corner_r,
+            z_center=zp,
+            apex_sign=apex_sign,
+        )
+        solid = solid.cut(tool_bore).cut(keyhole)
+
+    if enable_top_lock:
+        z_top = (height - 4.0) if top_lock_z is None else float(top_lock_z)
+        if pin_zs and z_top - max(pin_zs) < 7.0:
+            raise ValueError(
+                f"Top lock z={z_top:.2f} must clear highest pin_z={max(pin_zs):.2f} by >= 7.0 mm"
+            )
+        top_cbore = _make_subtle_teardrop_cyl_y(
+            x=0.0,
+            y_start=y_body_in + 0.50,
+            length=0.80,
+            r=pocket_d / 2.0,
+            z_center=z_top,
+            apex_sign=apex_sign,
+            cap_extra=0.35,
+        )
+        top_keyhole = _make_keyhole_with_peak_y(
+            y_start=y_channel_floor + 0.30,
+            length=(y_channel_floor + 0.30) - (y_body_in - 0.20),
+            slot_w=slot_w,
+            slot_l=slot_l,
+            slot_corner_r=slot_corner_r,
+            z_center=z_top,
+            apex_sign=apex_sign,
+        )
+        solid = solid.cut(top_cbore).cut(top_keyhole)
+
+    return solid
+
+
+def orient_coupler_key_female_print(key_local: Part.Shape, base_stop_z: float = 0.0) -> Part.Shape:
+    """Orient `Key_Coupler_Female` support-free on `ZMin == 0.00` (upright if open-wing, top-down if stop-shelf)."""
+    shp = key_local.copy()
+    if base_stop_z > 0.0:
+        shp.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 180.0)
+    bb = shp.BoundBox
+    shp.translate(FreeCAD.Vector(0.0, -bb.YMin, -bb.ZMin))
+    return shp
+
+
+def make_vertical_spine_rail(
+    node_heights: Sequence[float],
+    air_gap: float | None = None,
+    dx_sec: float | None = None,
+    w_inner_sec: float | None = None,
+    w_outer_sec: float | None = None,
+    mouth_bevel_sec: float | None = None,
+    female_body_w: float | None = None,
+    spine_th: float | None = None,
+    bed_chamfer: float | None = None,
+    stop_shelf_h: float | None = None,
+    bottom_stop: bool = True,
+    integral_ledges: bool = False,
+    enable_top_lock: bool = False,
+    top_lock_z: float | None = None,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build Option V2 External Vertical Female Spine Rail (`20.00 x 7.60 mm`) for hot-swap stacking."""
+    if not node_heights:
+        raise ValueError("node_heights must contain at least 1 enclosure height")
+    if bottom_stop and integral_ledges and len(node_heights) >= 2:
+        raise ValueError(
+            "bottom_stop=True with integral_ledges=True traps Tier 0 at both ends; "
+            "use bottom_stop=True with integral_ledges=False (+ make_spine_inter_tier_spacer), "
+            "or bottom_stop=False with integral_ledges=True for 2-tier slide-over."
+        )
+    if integral_ledges and len(node_heights) > 2:
+        raise ValueError("integral_ledges=True only supports <= 2 tiers without trapping inner tiers")
+
+    prof = get_material_profile(material_profile)
+    air_gap = float(prof["coupler_air_gap"] if air_gap is None else air_gap)
+    dx_sec = float(prof["coupler_dx_sec"] if dx_sec is None else dx_sec)
+    w_inner_sec = float(prof["coupler_w_inner_sec"] if w_inner_sec is None else w_inner_sec)
+    w_outer_sec = float(prof["coupler_w_outer_sec"] if w_outer_sec is None else w_outer_sec)
+    mouth_bevel_sec = float(prof["coupler_mouth_bevel_sec"] if mouth_bevel_sec is None else mouth_bevel_sec)
+    female_body_w = float(prof["coupler_female_body_w"] if female_body_w is None else female_body_w)
+    spine_th = float(prof["coupler_spine_th"] if spine_th is None else spine_th)
+    bed_chamfer = float(prof["bayonet_key_bed_chamfer"] if bed_chamfer is None else bed_chamfer)
+    stop_shelf_h = float(prof["coupler_stop_shelf_h"] if stop_shelf_h is None else stop_shelf_h)
+
+    total_h = sum(float(h) for h in node_heights) + air_gap * (len(node_heights) - 1)
+    total_th = spine_th + dx_sec  # 7.60 mm
+    hw = female_body_w / 2.0
+
+    # Build with continuous 0.35 mm x 45-deg bed chamfers along both y=0.00 long edges
+    if bed_chamfer > 0.0:
+        pts = [
+            FreeCAD.Vector(-(hw - bed_chamfer), 0.0, 0.0),
+            FreeCAD.Vector(hw - bed_chamfer, 0.0, 0.0),
+            FreeCAD.Vector(hw, bed_chamfer, 0.0),
+            FreeCAD.Vector(hw, total_th, 0.0),
+            FreeCAD.Vector(-hw, total_th, 0.0),
+            FreeCAD.Vector(-hw, bed_chamfer, 0.0),
+        ]
+    else:
+        pts = [
+            FreeCAD.Vector(-hw, 0.0, 0.0),
+            FreeCAD.Vector(hw, 0.0, 0.0),
+            FreeCAD.Vector(hw, total_th, 0.0),
+            FreeCAD.Vector(-hw, total_th, 0.0),
+        ]
+    pts.append(pts[0])
+    solid = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0.0, 0.0, total_h))
+
+    if integral_ledges and len(node_heights) == 2:
+        h0 = float(node_heights[0])
+        ledge_top = h0 + air_gap + stop_shelf_h
+        solid = _cut_secondary_female_channel_y(
+            solid,
+            y_mouth=total_th,
+            open_side=1,
+            dx_sec=dx_sec,
+            w_inner_sec=w_inner_sec,
+            w_outer_sec=w_outer_sec,
+            z_slot_min=-0.20,
+            z_slot_max=h0,
+            mouth_bevel=mouth_bevel_sec,
+            bevel_top=False,
+            bevel_bottom=True,
+        )
+        solid = _cut_secondary_female_channel_y(
+            solid,
+            y_mouth=total_th,
+            open_side=1,
+            dx_sec=dx_sec,
+            w_inner_sec=w_inner_sec,
+            w_outer_sec=w_outer_sec,
+            z_slot_min=ledge_top,
+            z_slot_max=total_h,
+            mouth_bevel=mouth_bevel_sec,
+            bevel_top=True,
+            bevel_bottom=False,
+        )
+    else:
+        z_slot_min = stop_shelf_h if bottom_stop else -0.20
+        solid = _cut_secondary_female_channel_y(
+            solid,
+            y_mouth=total_th,
+            open_side=1,
+            dx_sec=dx_sec,
+            w_inner_sec=w_inner_sec,
+            w_outer_sec=w_outer_sec,
+            z_slot_min=z_slot_min,
+            z_slot_max=total_h,
+            mouth_bevel=mouth_bevel_sec,
+            bevel_top=True,
+            bevel_bottom=not bottom_stop,
+        )
+
+    if enable_top_lock:
+        z_top = (total_h - 4.0) if top_lock_z is None else float(top_lock_z)
+        slot_w = float(prof["bayonet_slot_w"])
+        slot_l = float(prof["bayonet_slot_l"])
+        slot_corner_r = float(prof["bayonet_slot_corner_r"])
+        pocket_d = float(prof["bayonet_key_pocket_d"])
+        cbore = Part.makeCylinder(
+            pocket_d / 2.0, 0.80, FreeCAD.Vector(0.0, 0.50, z_top), FreeCAD.Vector(0.0, -1.0, 0.0)
+        )
+        keyhole = _make_rounded_rect_z(slot_w, slot_l, slot_corner_r, spine_th + 0.60, z0=0.0)
+        keyhole.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90.0)
+        keyhole.translate(FreeCAD.Vector(0.0, spine_th + 0.30, z_top))
+        solid = solid.cut(cbore).cut(keyhole)
+
+    return solid
+
+
+def orient_vertical_spine_rail_flat(rail_local: Part.Shape) -> Part.Shape:
+    """Orient `Vertical_Female_Spine_Rail` flat on its `20.00 mm` solid back spine (`ZMin = 0.00`)."""
+    shp = rail_local.copy()
+    shp.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90.0)
+    bb = shp.BoundBox
+    shp.translate(FreeCAD.Vector(0.0, -bb.YMin, -bb.ZMin))
+    return shp
+
+
+def make_spine_inter_tier_spacer(
+    air_gap: float | None = None,
+    stop_shelf_h: float | None = None,
+    clearance_z: float = 0.02,
+    dx_sec: float | None = None,
+    tol_y_sec: float | None = None,
+    w_male_neck: float | None = None,
+    w_male_tip: float | None = None,
+    bed_chamfer: float | None = None,
+    lead_chamfer: float | None = None,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build drop-in secondary-male inter-tier spacer slug (`10.36 mm` tall for `8.00 mm` air gap)."""
+    prof = get_material_profile(material_profile)
+    air_gap = float(prof["coupler_air_gap"] if air_gap is None else air_gap)
+    stop_shelf_h = float(prof["coupler_stop_shelf_h"] if stop_shelf_h is None else stop_shelf_h)
+    dx_sec = float(prof["coupler_dx_sec"] if dx_sec is None else dx_sec)
+    tol_y_sec = float(prof["coupler_tol_y_sec"] if tol_y_sec is None else tol_y_sec)
+    w_male_neck = float(prof["coupler_w_male_neck"] if w_male_neck is None else w_male_neck)
+    w_male_tip = float(prof["coupler_w_male_tip"] if w_male_tip is None else w_male_tip)
+    bed_chamfer = float(prof["bayonet_key_bed_chamfer"] if bed_chamfer is None else bed_chamfer)
+    lead_chamfer = float(prof["bayonet_key_chamfer"] if lead_chamfer is None else lead_chamfer)
+
+    spacer_h = air_gap + stop_shelf_h - 2.0 * clearance_z
+    depth = dx_sec - tol_y_sec  # 3.70 mm
+    hn = w_male_neck / 2.0
+    ht = w_male_tip / 2.0
+    slope = (ht - hn) / depth
+
+    if bed_chamfer > 0.0:
+        dy_ch = bed_chamfer / (1.0 + slope)
+        x_bot = ht - bed_chamfer
+        x_hit = ht - slope * dy_ch
+        y_hit = tol_y_sec + dy_ch
+        # Built in local Y+ frame oriented to mate with spine rail (wide tip at y=tol_y_sec, neck at y=dx_sec)
+        pts = [
+            FreeCAD.Vector(-x_bot, tol_y_sec, 0.0),
+            FreeCAD.Vector(x_bot, tol_y_sec, 0.0),
+            FreeCAD.Vector(x_hit, y_hit, 0.0),
+            FreeCAD.Vector(hn, dx_sec, 0.0),
+            FreeCAD.Vector(-hn, dx_sec, 0.0),
+            FreeCAD.Vector(-x_hit, y_hit, 0.0),
+        ]
+    else:
+        pts = [
+            FreeCAD.Vector(-ht, tol_y_sec, 0.0),
+            FreeCAD.Vector(ht, tol_y_sec, 0.0),
+            FreeCAD.Vector(hn, dx_sec, 0.0),
+            FreeCAD.Vector(-hn, dx_sec, 0.0),
+        ]
+    pts.append(pts[0])
+    solid = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0.0, 0.0, spacer_h))
+    if lead_chamfer > 0.0:
+        lead_yz = [
+            FreeCAD.Vector(-ht - 0.5, dx_sec - lead_chamfer, -0.10),
+            FreeCAD.Vector(-ht - 0.5, dx_sec + 0.20, -0.10),
+            FreeCAD.Vector(-ht - 0.5, dx_sec + 0.20, lead_chamfer + 0.10),
+            FreeCAD.Vector(-ht - 0.5, dx_sec - lead_chamfer, -0.10),
+        ]
+        solid = solid.cut(
+            Part.Face(Part.makePolygon(lead_yz)).extrude(FreeCAD.Vector(2.0 * (ht + 0.5), 0.0, 0.0))
+        )
+    return solid
+
+
+def orient_spine_spacer_flat(spacer_local: Part.Shape) -> Part.Shape:
+    """Orient `Spine_Spacer` flat on its `10.60 mm` wide back face (`ZMin = 0.00`)."""
+    return orient_dovetail_key_flat(spacer_local)
+
+
+def dock_vertical_spine_rail(
+    rail_local: Part.Shape,
+    center_u: float,
+    wall_outer: float,
+    side: int,
+    axis: str = "y",
+    z_bottom: float = 0.0,
+    dx_wing: float = 5.00,
+    neck_standoff: float = 0.20,
+    dx_sec: float = 4.00,
+    spine_th: float = 3.60,
+) -> Part.Shape:
+    """Dock `Vertical_Female_Spine_Rail` onto aligned outer Male Coupler Rails on `axis` / `side`."""
+    if side not in (1, -1):
+        raise ValueError("side must be +1 or -1")
+    if axis not in ("x", "y"):
+        raise ValueError("axis must be 'x' or 'y'")
+
+    # Rail local frame has back spine at y=0.0, channel mouth at y=spine_th+dx_sec=7.60.
+    # Rotate 180 deg around Z so channel mouth faces -Y (onto Node's +Y male rail) at y = dx_wing + neck_standoff (5.20).
+    total_th = spine_th + dx_sec
+    y_mouth_world = dx_wing + neck_standoff
+    shp = rail_local.copy()
+    shp.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 180.0)
+    shp.translate(FreeCAD.Vector(0.0, y_mouth_world + total_th, z_bottom))
+    return _transform_from_y_plus(shp, center_u, wall_outer, side, axis)
+
+
+def dock_spine_inter_tier_spacer(
+    spacer_local: Part.Shape,
+    center_u: float,
+    wall_outer: float,
+    side: int,
+    z_bottom: float,
+    axis: str = "y",
+    dx_wing: float = 5.00,
+    neck_standoff: float = 0.20,
+    dx_sec: float = 4.00,
+) -> Part.Shape:
+    """Dock drop-in `Spine_Spacer` inside `Vertical_Female_Spine_Rail` above `z_bottom`."""
+    # Local spacer has wide tip at y=tol_y_sec=0.30, neck at y=dx_sec=4.00.
+    # Flip 180 deg around Z -> neck at y=-4.00, wide tip at y=-0.30; shift by y = dx_wing + neck_standoff + dx_sec (9.20).
+    shp = spacer_local.copy()
+    shp.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 180.0)
+    shp.translate(FreeCAD.Vector(0.0, dx_wing + neck_standoff + dx_sec, z_bottom))
+    return _transform_from_y_plus(shp, center_u, wall_outer, side, axis)
+
+
+def make_tower_key(
+    node_heights: Sequence[float],
+    pin_zs_per_node: Sequence[Sequence[float]],
+    air_gap: float | None = None,
+    w_outer_key: float | None = None,
+    w_inner_key: float | None = None,
+    dx_wing: float = 5.00,
+    tol_y: float | None = None,
+    chamfer: float | None = None,
+    bed_chamfer: float | None = None,
+    pocket_d: float | None = None,
+    pocket_depth: float | None = None,
+    slot_w: float | None = None,
+    slot_l: float | None = None,
+    slot_corner_r: float | None = None,
+    base_stop_z: float = 0.0,
+    spacer_clearance_z: float = 0.02,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build Option V1 Continuous Open-Wing Tower Key with flush `8.00 mm` inter-tier shoulders."""
+    if len(node_heights) != len(pin_zs_per_node) or not node_heights:
+        raise ValueError("node_heights and pin_zs_per_node must be non-empty and equal length")
+
+    prof = get_material_profile(material_profile)
+    air_gap = float(prof["coupler_air_gap"] if air_gap is None else air_gap)
+    w_outer_key = float(prof["bayonet_key_w_outer"] if w_outer_key is None else w_outer_key)
+    w_inner_key = float(prof["bayonet_key_w_inner"] if w_inner_key is None else w_inner_key)
+    tol_y = float(prof["bayonet_key_tol_y"] if tol_y is None else tol_y)
+    chamfer = float(prof["bayonet_key_chamfer"] if chamfer is None else chamfer)
+    bed_chamfer = float(prof["bayonet_key_bed_chamfer"] if bed_chamfer is None else bed_chamfer)
+    pocket_d = float(prof["bayonet_key_pocket_d"] if pocket_d is None else pocket_d)
+    pocket_depth = float(prof["bayonet_key_pocket_depth"] if pocket_depth is None else pocket_depth)
+    slot_w = float(prof["bayonet_slot_w"] if slot_w is None else slot_w)
+    slot_l = float(prof["bayonet_slot_l"] if slot_l is None else slot_l)
+    slot_corner_r = float(prof["bayonet_slot_corner_r"] if slot_corner_r is None else slot_corner_r)
+
+    total_h = sum(float(h) for h in node_heights) + air_gap * (len(node_heights) - 1)
+    z_key_min = (base_stop_z + spacer_clearance_z) if base_stop_z > 0.0 else 0.0
+
+    key = _make_primary_dovetail_prism(
+        z_key_min, total_h, w_outer_key, w_inner_key, dx_wing, tol_y, bed_chamfer, chamfer
+    )
+
+    # Flush rectangular inter-tier shoulder spacer (11.40 x 4.70 mm, 0.35 mm bed chamfers)
+    half_out = w_outer_key / 2.0
+    sh_pts = [
+        FreeCAD.Vector(-(half_out - bed_chamfer), tol_y, 0.0),
+        FreeCAD.Vector(half_out - bed_chamfer, tol_y, 0.0),
+        FreeCAD.Vector(half_out, tol_y + bed_chamfer, 0.0),
+        FreeCAD.Vector(half_out, dx_wing, 0.0),
+        FreeCAD.Vector(-half_out, dx_wing, 0.0),
+        FreeCAD.Vector(-half_out, tol_y + bed_chamfer, 0.0),
+    ]
+    sh_pts.append(sh_pts[0])
+    sh_face = Part.Face(Part.makePolygon(sh_pts))
+
+    z_cursor = 0.0
+    y_neg = FreeCAD.Vector(0.0, -1.0, 0.0)
+    for idx, (h_node, pzs) in enumerate(zip(node_heights, pin_zs_per_node)):
+        for zp_local in pzs:
+            z_lock = z_cursor + float(zp_local)
+            pocket = Part.makeCylinder(
+                pocket_d / 2.0,
+                pocket_depth + 0.30,
+                FreeCAD.Vector(0.0, dx_wing + 0.30, z_lock),
+                y_neg,
+            )
+            keyhole = _make_rounded_rect_z(
+                slot_w, slot_l, slot_corner_r, (dx_wing - tol_y) + 0.60, z0=0.0
+            )
+            keyhole.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90.0)
+            keyhole.translate(FreeCAD.Vector(0.0, dx_wing + 0.30, z_lock))
+            key = key.cut(pocket).cut(keyhole)
+
+        z_tier_top = z_cursor + float(h_node)
+        if idx < len(node_heights) - 1:
+            sh_z0 = z_tier_top + spacer_clearance_z
+            sh_h = air_gap - 2.0 * spacer_clearance_z
+            shoulder = sh_face.extrude(FreeCAD.Vector(0.0, 0.0, sh_h))
+            shoulder.translate(FreeCAD.Vector(0.0, 0.0, sh_z0))
+            key = key.fuse(shoulder)
+        z_cursor = z_tier_top + air_gap
+
+    return key
+
+
+def make_inter_tier_corner_riser(
+    height: float | None = None,
+    tpu_socket_d: float = 5.20,
+    body_d: float | None = None,
+    plug_h: float | None = None,
+    plug_clearance: float | None = None,
+    lead_chamfer: float = 0.40,
+    bed_chamfer: float = 0.35,
+    material_profile: str = DEFAULT_MATERIAL_PROFILE,
+) -> Part.Shape:
+    """Build rigid `8.00 mm` corner load-transfer riser with upper locating plug (prints flat bottom-down)."""
+    prof = get_material_profile(material_profile)
+    height = float(prof["coupler_air_gap"] if height is None else height)
+    body_d = float(prof["coupler_corner_riser_od"] if body_d is None else body_d)
+    plug_h = float(prof["coupler_corner_riser_plug_h"] if plug_h is None else plug_h)
+    plug_clearance = float(
+        prof["coupler_corner_riser_plug_clr"] if plug_clearance is None else plug_clearance
+    )
+
+    r_body = body_d / 2.0
+    r_plug = (tpu_socket_d - plug_clearance) / 2.0
+    if r_plug <= 0.50:
+        raise ValueError(f"Corner riser plug radius ({r_plug}) too small")
+    z_axis = FreeCAD.Vector(0.0, 0.0, 1.0)
+
+    parts = []
+    if bed_chamfer > 0.0:
+        parts.append(
+            Part.makeCone(r_body - bed_chamfer, r_body, bed_chamfer, FreeCAD.Vector(0, 0, 0), z_axis)
+        )
+        z_mid0 = bed_chamfer
+    else:
+        z_mid0 = 0.0
+
+    z_mid1 = height - lead_chamfer if lead_chamfer > 0.0 else height
+    if z_mid1 <= z_mid0:
+        raise ValueError("Riser height too short for bed + top chamfers")
+    parts.append(Part.makeCylinder(r_body, z_mid1 - z_mid0, FreeCAD.Vector(0, 0, z_mid0), z_axis))
+    if lead_chamfer > 0.0:
+        parts.append(
+            Part.makeCone(
+                r_body,
+                max(r_plug + 0.15, r_body - lead_chamfer),
+                lead_chamfer,
+                FreeCAD.Vector(0, 0, z_mid1),
+                z_axis,
+            )
+        )
+
+    plug_cyl_h = max(0.20, plug_h - lead_chamfer)
+    parts.append(Part.makeCylinder(r_plug, plug_cyl_h + 0.10, FreeCAD.Vector(0, 0, height - 0.10), z_axis))
+    if lead_chamfer > 0.0:
+        parts.append(
+            Part.makeCone(
+                r_plug,
+                max(0.60, r_plug - lead_chamfer),
+                lead_chamfer,
+                FreeCAD.Vector(0, 0, height + plug_cyl_h),
+                z_axis,
+            )
+        )
+
+    riser = parts[0]
+    for pt in parts[1:]:
+        riser = riser.fuse(pt)
+    return riser

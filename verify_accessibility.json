@@ -1,0 +1,8 @@
+{
+  "description": "Gate 3 accessibility spec for RPi5 + P33 + Witty Pi 5 Enclosure. Excludes undocked standalone key templates parked at the FCStd origin (not docked parts).",
+  "ignore_objects": [
+    "Dovetail_Key_Bayonet",
+    "Dovetail_Key_Dual"
+  ],
+  "corridors": []
+}

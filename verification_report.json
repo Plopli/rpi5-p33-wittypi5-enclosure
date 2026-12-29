@@ -276,9 +276,9 @@
   "flatness": {
     "passed": true,
     "base_zmin": 0.0,
-    "expected_base_zmin": 0.0,
+    "expected_base_zmin": null,
     "lid_zmax": 64.2,
-    "expected_lid_zmax": 64.2,
+    "expected_lid_zmax": null,
     "failures": []
   },
   "clearance_failures": [],
@@ -597,6 +597,7 @@
         "dy": 20.7,
         "dz": 1.6
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -629,6 +630,7 @@
         "dy": 62.4,
         "dz": 4.7
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -661,6 +663,7 @@
         "dy": 9.4,
         "dz": 66.9
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -693,6 +696,7 @@
         "dy": 75.6,
         "dz": 9.8
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -725,6 +729,7 @@
         "dy": 75.6,
         "dz": 16.4
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -757,6 +762,7 @@
         "dy": 75.6,
         "dz": 38.0
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -789,6 +795,7 @@
         "dy": 14.0,
         "dz": 20.8
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0,
       "passed": true,
       "errors": []
@@ -821,6 +828,7 @@
         "dy": 19.6,
         "dz": 7.8
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0017,
       "passed": true,
       "errors": []
@@ -853,6 +861,7 @@
         "dy": 29.2,
         "dz": 7.6
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0009,
       "passed": true,
       "errors": []
@@ -885,6 +894,7 @@
         "dy": 24.0,
         "dz": 6.45
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0031,
       "passed": true,
       "errors": []
@@ -917,6 +927,7 @@
         "dy": 22.0,
         "dz": 20.8
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0018,
       "passed": true,
       "errors": []
@@ -949,6 +960,7 @@
         "dy": 22.0,
         "dz": 25.8
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0018,
       "passed": true,
       "errors": []
@@ -981,6 +993,7 @@
         "dy": 24.0,
         "dz": 6.45
       },
+      "step_bbox_method": "raw",
       "max_bbox_delta_mm": 0.0031,
       "passed": true,
       "errors": []
@@ -1371,6 +1384,373 @@
       "docked_base_plug_col_mm3": 0.0
     }
   ],
+  "split_coupler_failures": [],
+  "split_coupler_checks": [],
+  "accessibility_failures": [],
+  "accessibility_checks": [
+    {
+      "name": "auto_d1_D1_YP0_Base",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YP0",
+      "hits": []
+    },
+    {
+      "name": "auto_d1_D1_YP0_Lid",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YP0",
+      "hits": []
+    },
+    {
+      "name": "auto_d1_D1_YP1_Base",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YP1",
+      "hits": []
+    },
+    {
+      "name": "auto_d1_D1_YP1_Lid",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YP1",
+      "hits": []
+    },
+    {
+      "name": "auto_d1_D1_YM0_Base",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YM0",
+      "hits": []
+    },
+    {
+      "name": "auto_d1_D1_YM0_Lid",
+      "kind": "cylinder",
+      "source": "auto_d1_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.255,
+      "nearest_obstacle": "Dovetail_Key_Docked_YM0",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Base_Post_0",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.05,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Mid_Post_0",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 17.8435,
+      "nearest_obstacle": "Example_Test_Set_Single_Stack",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Base_Post_1",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.05,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Mid_Post_1",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 5.7774,
+      "nearest_obstacle": "Dovetail_Key_Docked_YM0",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Base_Post_2",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.05,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Mid_Post_2",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 11.3036,
+      "nearest_obstacle": "Dovetail_Key_Docked_YP0",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Base_Post_3",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.05,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_s2_S2_Mid_Post_3",
+      "kind": "cylinder",
+      "source": "auto_s2_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 5.9367,
+      "nearest_obstacle": "Dovetail_Key_Dual_Docked",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_RJ45_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.4123,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_USB3_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.4123,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_USB2_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.4123,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Rear_MicroSD_-X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.2236,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Rear_Pi5_PSW_STAT_-X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.6083,
+      "nearest_obstacle": "Enclosure_Base",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Rear_Witty_KF350_-X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.6083,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_0_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_1_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_2_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_3_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_4_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Front_Upper_Vent_5_+X",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Mid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_0_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_1_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_2_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_3_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_4_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_5_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_6_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_7_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_8_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    },
+    {
+      "name": "auto_port_Lid_Roof_Vent_9_+Z",
+      "kind": "prism",
+      "source": "auto_ports_spec",
+      "passed": true,
+      "collision_mm3": 0.0,
+      "min_wall_clearance_mm": 0.3162,
+      "nearest_obstacle": "Enclosure_Lid",
+      "hits": []
+    }
+  ],
+  "blind_pocket_failures": [],
+  "blind_pocket_checks": [],
   "objects": [
     {
       "name": "Board_RPi5",
@@ -2398,5 +2778,826 @@
         "dz": 20.8
       }
     }
-  ]
+  ],
+  "slicer_gate": {
+    "gate": "gate1_bambu_slicer",
+    "slicer_binary": "bambu-studio.exe",
+    "passed": true,
+    "files_checked": 1,
+    "failures": [],
+    "files": [
+      {
+        "file": "RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test.3mf",
+        "gcode_3mf": "renders/slices/_gcode/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test.gcode.3mf",
+        "passed": true,
+        "cli_exit_code": 0,
+        "slicer_return_code": 0,
+        "allow_supports": false,
+        "plate_count": 3,
+        "total_weight_g": 111.13,
+        "total_prediction_min": 343.5,
+        "warnings": [],
+        "failures": [],
+        "plates": [
+          {
+            "plate_index": 1,
+            "passed": true,
+            "layer_count": 190,
+            "weight_g": 91.46,
+            "prediction_sec": 14356.0,
+            "prediction_min": 239.3,
+            "filaments": [
+              {
+                "id": "1",
+                "type": "PLA",
+                "used_m": 30.66,
+                "used_g": 91.46,
+                "used_for_object": true,
+                "used_for_support": false
+              }
+            ],
+            "outside": false,
+            "support_used": false,
+            "support_weight_g": 0.0,
+            "support_extrusion_lines": 0,
+            "support_time_sec": 0.0,
+            "warnings": [],
+            "overrides": {
+              "expected_wall_loops": 6,
+              "sliced_wall_loops": 6,
+              "wall_loops_ok": true,
+              "wall_generator": "arachne",
+              "expected_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "sliced_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "flow_ratio_ok": true,
+              "curr_bed_type": "Engineering Plate",
+              "bed_temp_55c_ok": true,
+              "aux_fan_off_ok": true,
+              "nonzero_m106_p2_in_layers": [],
+              "sparse_infill_density": "25%",
+              "global_brim_type": "no_brim",
+              "global_brim_width": "8"
+            },
+            "brim_checks": [
+              {
+                "identify_id": "100",
+                "name": "Enclosure_Base",
+                "expected_brim_type": "brim_ears",
+                "direct_brim_moves": 967,
+                "min_brim_dist_mm": 0.7285,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "101",
+                "name": "Enclosure_Mid",
+                "expected_brim_type": "brim_ears",
+                "direct_brim_moves": 1187,
+                "min_brim_dist_mm": 0.6983,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "102",
+                "name": "Enclosure_Lid",
+                "expected_brim_type": "brim_ears",
+                "direct_brim_moves": 971,
+                "min_brim_dist_mm": 0.7288,
+                "passed": true,
+                "note": "OK"
+              }
+            ],
+            "failures": []
+          },
+          {
+            "plate_index": 2,
+            "passed": true,
+            "layer_count": 129,
+            "weight_g": 18.08,
+            "prediction_sec": 5090.0,
+            "prediction_min": 84.8,
+            "filaments": [
+              {
+                "id": "1",
+                "type": "PLA",
+                "used_m": 6.06,
+                "used_g": 18.08,
+                "used_for_object": true,
+                "used_for_support": false
+              }
+            ],
+            "outside": false,
+            "support_used": false,
+            "support_weight_g": 0.0,
+            "support_extrusion_lines": 0,
+            "support_time_sec": 0.0,
+            "warnings": [],
+            "overrides": {
+              "expected_wall_loops": 6,
+              "sliced_wall_loops": 6,
+              "wall_loops_ok": true,
+              "wall_generator": "arachne",
+              "expected_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "sliced_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "flow_ratio_ok": true,
+              "curr_bed_type": "Engineering Plate",
+              "bed_temp_55c_ok": true,
+              "aux_fan_off_ok": true,
+              "nonzero_m106_p2_in_layers": [],
+              "sparse_infill_density": "25%",
+              "global_brim_type": "no_brim",
+              "global_brim_width": "8"
+            },
+            "brim_checks": [
+              {
+                "identify_id": "103",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "21",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "22",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "23",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "24",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "25",
+                "name": "Standoff_20mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 6646,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "109",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 6648,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "30",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "31",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "32",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "33",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "34",
+                "name": "Standoff_15mm",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.6048,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "115",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "39",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "40",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "41",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "42",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "43",
+                "name": "Locking_Plug",
+                "expected_brim_type": "outer_only",
+                "direct_brim_moves": 6132,
+                "min_brim_dist_mm": 0.7295,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "121",
+                "name": "Rigid_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "48",
+                "name": "Rigid_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "49",
+                "name": "Rigid_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "50",
+                "name": "Rigid_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "125",
+                "name": "Dovetail_Key_Bayonet",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "55",
+                "name": "Dovetail_Key_Bayonet",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "56",
+                "name": "Dovetail_Key_Bayonet",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "128",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "61",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "62",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "63",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "64",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "65",
+                "name": "Dovetail_Bayonet_CamPin",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              }
+            ],
+            "failures": []
+          },
+          {
+            "plate_index": 3,
+            "passed": true,
+            "layer_count": 32,
+            "weight_g": 1.59,
+            "prediction_sec": 1165.0,
+            "prediction_min": 19.4,
+            "filaments": [
+              {
+                "id": "3",
+                "type": "TPU",
+                "used_m": 0.53,
+                "used_g": 1.59,
+                "used_for_object": true,
+                "used_for_support": false
+              }
+            ],
+            "outside": false,
+            "support_used": false,
+            "support_weight_g": 0.0,
+            "support_extrusion_lines": 0,
+            "support_time_sec": 0.0,
+            "warnings": [],
+            "overrides": {
+              "expected_wall_loops": 6,
+              "sliced_wall_loops": 6,
+              "wall_loops_ok": true,
+              "wall_generator": "arachne",
+              "expected_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "sliced_flow_ratio": [
+                0.98,
+                0.98,
+                1.0
+              ],
+              "flow_ratio_ok": true,
+              "curr_bed_type": "Engineering Plate",
+              "bed_temp_55c_ok": true,
+              "aux_fan_off_ok": true,
+              "nonzero_m106_p2_in_layers": [],
+              "sparse_infill_density": "25%",
+              "global_brim_type": "no_brim",
+              "global_brim_width": "8"
+            },
+            "brim_checks": [
+              {
+                "identify_id": "134",
+                "name": "TPU_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "70",
+                "name": "TPU_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "71",
+                "name": "TPU_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              },
+              {
+                "identify_id": "72",
+                "name": "TPU_Foot",
+                "expected_brim_type": "no_brim",
+                "direct_brim_moves": 0,
+                "min_brim_dist_mm": null,
+                "passed": true,
+                "note": "OK"
+              }
+            ],
+            "failures": []
+          }
+        ]
+      }
+    ],
+    "calibration_gate": {
+      "gate": "gate2_x1c_calibration",
+      "passed": true,
+      "files_checked": 1,
+      "notices": [],
+      "failures": [],
+      "files": [
+        {
+          "file": "RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test.3mf",
+          "passed": true,
+          "calibration_bypassed": false,
+          "notices": [],
+          "failures": [],
+          "plates": [
+            {
+              "plate_index": 1,
+              "passed": true,
+              "calibration_bypassed": false,
+              "custom_bed_segments": 124,
+              "min_layer1_y_mm": 30.163,
+              "cutter_keepout_hits": 0,
+              "min_calibration_clearance_mm": null,
+              "notices": [],
+              "failures": []
+            },
+            {
+              "plate_index": 2,
+              "passed": true,
+              "calibration_bypassed": false,
+              "custom_bed_segments": 124,
+              "min_layer1_y_mm": 28.069,
+              "cutter_keepout_hits": 0,
+              "min_calibration_clearance_mm": null,
+              "notices": [],
+              "failures": []
+            },
+            {
+              "plate_index": 3,
+              "passed": true,
+              "calibration_bypassed": false,
+              "custom_bed_segments": 124,
+              "min_layer1_y_mm": 110.402,
+              "cutter_keepout_hits": 0,
+              "min_calibration_clearance_mm": null,
+              "notices": [],
+              "failures": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "calibration_gate": {
+    "gate": "gate2_x1c_calibration",
+    "passed": true,
+    "files_checked": 1,
+    "notices": [],
+    "failures": [],
+    "files": [
+      {
+        "file": "RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test.3mf",
+        "passed": true,
+        "calibration_bypassed": false,
+        "notices": [],
+        "failures": [],
+        "plates": [
+          {
+            "plate_index": 1,
+            "passed": true,
+            "calibration_bypassed": false,
+            "custom_bed_segments": 124,
+            "min_layer1_y_mm": 30.163,
+            "cutter_keepout_hits": 0,
+            "min_calibration_clearance_mm": null,
+            "notices": [],
+            "failures": []
+          },
+          {
+            "plate_index": 2,
+            "passed": true,
+            "calibration_bypassed": false,
+            "custom_bed_segments": 124,
+            "min_layer1_y_mm": 28.069,
+            "cutter_keepout_hits": 0,
+            "min_calibration_clearance_mm": null,
+            "notices": [],
+            "failures": []
+          },
+          {
+            "plate_index": 3,
+            "passed": true,
+            "calibration_bypassed": false,
+            "custom_bed_segments": 124,
+            "min_layer1_y_mm": 110.402,
+            "cutter_keepout_hits": 0,
+            "min_calibration_clearance_mm": null,
+            "notices": [],
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  "slice_visual_gate": {
+    "gate": "gate4_slice_visual_inspect",
+    "source_gcode_3mf": "renders/slices/_gcode/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test.gcode.3mf",
+    "renders_dir": "renders/slices",
+    "passed": true,
+    "rendered_pngs": [
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_layer01_bed_brims.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_critical_z_layers.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_perimeter_audit.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_layer01_bed_brims.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_critical_z_layers.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_perimeter_audit.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_layer01_bed_brims.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_critical_z_layers.png",
+      "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_perimeter_audit.png"
+    ],
+    "failures": [],
+    "plates": [
+      {
+        "plate_index": 1,
+        "passed": true,
+        "layer_count": 190,
+        "max_z_mm": 38.0,
+        "support_length_mm": 0.0,
+        "floating_vertical_shell_mm": 2066.67,
+        "floating_islands": [],
+        "max_overhang_chain_mm": 16.1,
+        "max_overhang_layer": 15,
+        "max_overhang_z_mm": 3.0,
+        "sliced_wall_loops": 6,
+        "expected_wall_loops": 6,
+        "inner_wall_total_mm": 525165.2,
+        "mid_layer_index": 96,
+        "critical_layers": [
+          {
+            "layer_index": 4,
+            "z_mm": 0.8,
+            "reason": "Area delta (15304 mm)"
+          },
+          {
+            "layer_index": 6,
+            "z_mm": 1.2,
+            "reason": "Peak overhang (111.3 mm)"
+          },
+          {
+            "layer_index": 8,
+            "z_mm": 1.6,
+            "reason": "Peak bridge (16170.3 mm)"
+          },
+          {
+            "layer_index": 13,
+            "z_mm": 2.6,
+            "reason": "Area delta (23706 mm)"
+          },
+          {
+            "layer_index": 50,
+            "z_mm": 10.0,
+            "reason": "Area delta (2186 mm)"
+          },
+          {
+            "layer_index": 83,
+            "z_mm": 16.6,
+            "reason": "Area delta (2170 mm)"
+          }
+        ],
+        "brim_touch_failures": [],
+        "custom_bed_segments": 124,
+        "min_calibration_clearance_mm": null,
+        "warnings": [
+          "Internal infill-anchor 'Floating vertical shell' (2066.7 mm, 0 disconnected floating islands)"
+        ],
+        "failures": [],
+        "renders": [
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_layer01_bed_brims.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_critical_z_layers.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_1_perimeter_audit.png"
+        ]
+      },
+      {
+        "plate_index": 2,
+        "passed": true,
+        "layer_count": 129,
+        "max_z_mm": 25.8,
+        "support_length_mm": 0.0,
+        "floating_vertical_shell_mm": 3707.7,
+        "floating_islands": [],
+        "max_overhang_chain_mm": 11.89,
+        "max_overhang_layer": 31,
+        "max_overhang_z_mm": 6.2,
+        "sliced_wall_loops": 6,
+        "expected_wall_loops": 6,
+        "inner_wall_total_mm": 99181.0,
+        "mid_layer_index": 65,
+        "critical_layers": [
+          {
+            "layer_index": 4,
+            "z_mm": 0.8,
+            "reason": "Area delta (1539 mm)"
+          },
+          {
+            "layer_index": 14,
+            "z_mm": 2.8,
+            "reason": "Area delta (745 mm)"
+          },
+          {
+            "layer_index": 19,
+            "z_mm": 3.8,
+            "reason": "Peak bridge (995.3 mm)"
+          },
+          {
+            "layer_index": 24,
+            "z_mm": 4.8,
+            "reason": "Area delta (3411 mm)"
+          },
+          {
+            "layer_index": 31,
+            "z_mm": 6.2,
+            "reason": "Peak overhang (142.7 mm)"
+          },
+          {
+            "layer_index": 101,
+            "z_mm": 20.2,
+            "reason": "Area delta (410 mm)"
+          }
+        ],
+        "brim_touch_failures": [],
+        "custom_bed_segments": 124,
+        "min_calibration_clearance_mm": null,
+        "warnings": [
+          "Internal infill-anchor 'Floating vertical shell' (3707.7 mm, 0 disconnected floating islands)"
+        ],
+        "failures": [],
+        "renders": [
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_layer01_bed_brims.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_critical_z_layers.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_2_perimeter_audit.png"
+        ]
+      },
+      {
+        "plate_index": 3,
+        "passed": true,
+        "layer_count": 32,
+        "max_z_mm": 6.4,
+        "support_length_mm": 0.0,
+        "floating_vertical_shell_mm": 59.77,
+        "floating_islands": [],
+        "max_overhang_chain_mm": 0.0,
+        "max_overhang_layer": null,
+        "max_overhang_z_mm": null,
+        "sliced_wall_loops": 6,
+        "expected_wall_loops": 6,
+        "inner_wall_total_mm": 7666.7,
+        "mid_layer_index": 17,
+        "critical_layers": [
+          {
+            "layer_index": 4,
+            "z_mm": 0.8,
+            "reason": "Area delta (151 mm)"
+          },
+          {
+            "layer_index": 9,
+            "z_mm": 1.8,
+            "reason": "Peak bridge (183.8 mm)"
+          },
+          {
+            "layer_index": 14,
+            "z_mm": 2.8,
+            "reason": "Area delta (646 mm)"
+          },
+          {
+            "layer_index": 27,
+            "z_mm": 5.4,
+            "reason": "Area delta (30 mm)"
+          },
+          {
+            "layer_index": 29,
+            "z_mm": 5.8,
+            "reason": "Area delta (43 mm)"
+          },
+          {
+            "layer_index": 31,
+            "z_mm": 6.2,
+            "reason": "Area delta (31 mm)"
+          }
+        ],
+        "brim_touch_failures": [],
+        "custom_bed_segments": 124,
+        "min_calibration_clearance_mm": null,
+        "warnings": [
+          "Internal infill-anchor 'Floating vertical shell' (59.8 mm, 0 disconnected floating islands)"
+        ],
+        "failures": [],
+        "renders": [
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_layer01_bed_brims.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_critical_z_layers.png",
+          "renders/slices/RPi5_P33_WittyPi5_Enclosure_Plate_PLA_Test_plate_3_perimeter_audit.png"
+        ]
+      }
+    ]
+  }
 }

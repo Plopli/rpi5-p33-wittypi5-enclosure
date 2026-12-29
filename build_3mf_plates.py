@@ -26,7 +26,13 @@ _SKILL_SCRIPTS = (
 )
 if str(_SKILL_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SKILL_SCRIPTS))
-from export_bambu_3mf import get_brim_rule, patch_engineering_project_settings  # noqa: E402
+from export_bambu_3mf import (  # noqa: E402
+    enforce_solid_walls_project_settings,
+    get_brim_rule,
+    patch_3mf_pla_engineering_plate,
+    patch_engineering_project_settings,
+    plate_world_origin,
+)
 
 REPO_SLUG = "rpi5_p33_wittypi5_enclosure"
 DEFAULT_DATE = "2026-12-15"
@@ -40,7 +46,7 @@ SAFE_X_MIN = 10.0
 SAFE_X_MAX = 246.0
 SAFE_Y_MIN = 20.0
 SAFE_Y_MAX = 246.5
-MIN_PART_GAP_MM = 0.50
+MIN_PART_GAP_MM = 2.00
 
 EXTRUDER_COLORS = {
     1: (46, 134, 171),   # #2E86AB Main Shells
@@ -77,33 +83,96 @@ class PartSpec:
 
 
 PART_SPECS: tuple[PartSpec, ...] = (
+    # Plate 1 — All Shells (Enclosure_Mid inverted rot_x180 to eliminate +X port cantilever)
     PartSpec(
         name="Enclosure_Base",
         stl_stem="Enclosure_Base",
         extruder=1,
         plate=1,
-        positions=((68.0, 72.0),),
+        positions=((74.0, 72.0),),
+        wall_loops=6,
     ),
     PartSpec(
         name="Enclosure_Mid",
         stl_stem="Enclosure_Mid",
         extruder=1,
         plate=1,
-        positions=((180.0, 72.0),),
+        positions=((190.0, 72.0),),
+        rotation="rot_x180",
+        wall_loops=6,
     ),
     PartSpec(
         name="Enclosure_Lid",
         stl_stem="Enclosure_Lid_PrintOrientation",
         extruder=1,
         plate=1,
-        positions=((68.0, 160.0),),
+        positions=((74.0, 172.0),),
+        wall_loops=6,
+    ),
+    # Plate 2 — Single-extruder S2 Collet Hardware, D1 Keys & Cam Pins, Rigid Feet (X >= 80 mm)
+    PartSpec(
+        name="Standoff_20mm",
+        stl_stem="Standoffs_20mm_Plate_4x",
+        extruder=1,
+        plate=2,
+        positions=(
+            (96.0, 40.0), (124.0, 40.0), (152.0, 40.0),
+            (180.0, 40.0), (208.0, 40.0), (234.0, 40.0),
+        ),
+        brim_type="outer_only",
+        brim_width=8.0,
+        brim_object_gap=0.10,
+        wall_loops=6,
+        slow_pin_z_range=(19.80, 26.10),
+        split_component=0,
+    ),
+    PartSpec(
+        name="Standoff_15mm",
+        stl_stem="Standoffs_15mm_Plate_4x",
+        extruder=1,
+        plate=2,
+        positions=(
+            (96.0, 72.0), (124.0, 72.0), (152.0, 72.0),
+            (180.0, 72.0), (208.0, 72.0), (234.0, 72.0),
+        ),
+        brim_type="outer_only",
+        brim_width=8.0,
+        brim_object_gap=0.10,
+        wall_loops=6,
+        slow_pin_z_range=(14.80, 21.20),
+        split_component=0,
+    ),
+    PartSpec(
+        name="Locking_Plug",
+        stl_stem="Locking_Plugs_Plate_4x",
+        extruder=1,
+        plate=2,
+        positions=(
+            (96.0, 104.0), (124.0, 104.0), (152.0, 104.0),
+            (180.0, 104.0), (208.0, 104.0), (234.0, 104.0),
+        ),
+        brim_type="outer_only",
+        brim_width=8.0,
+        brim_object_gap=0.10,
+        wall_loops=6,
+        slow_pin_z_range=(2.00, 8.20),
+        split_component=0,
+    ),
+    PartSpec(
+        name="Rigid_Foot",
+        stl_stem="Rigid_Feet_Plate_4x",
+        extruder=1,
+        plate=2,
+        positions=((96.0, 136.0), (124.0, 136.0), (152.0, 136.0), (180.0, 136.0)),
+        wall_loops=6,
+        split_component=0,
     ),
     PartSpec(
         name="Dovetail_Key_Bayonet",
         stl_stem="Dovetail_Keys_Bayonet_Plate_3x",
         extruder=1,
-        plate=1,
-        positions=((68.0, 238.0), (68.0, 220.0), (160.0, 238.0)),
+        plate=2,
+        positions=((116.0, 166.0), (190.0, 166.0), (116.0, 188.0)),
         rotation="rot_z90",
         assert_key_flat=True,
         wall_loops=6,
@@ -112,15 +181,11 @@ PART_SPECS: tuple[PartSpec, ...] = (
     PartSpec(
         name="Dovetail_Bayonet_CamPin",
         stl_stem="Dovetail_Bayonet_CamPins_Plate_6x",
-        extruder=2,
-        plate=1,
+        extruder=1,
+        plate=2,
         positions=(
-            (132.0, 222.0),
-            (146.0, 222.0),
-            (160.0, 222.0),
-            (174.0, 222.0),
-            (188.0, 222.0),
-            (114.0, 238.0),
+            (164.0, 188.0), (178.0, 188.0), (192.0, 188.0),
+            (206.0, 188.0), (220.0, 188.0), (234.0, 188.0),
         ),
         brim_type="no_brim",
         brim_width=0.0,
@@ -128,79 +193,12 @@ PART_SPECS: tuple[PartSpec, ...] = (
         wall_loops=6,
         split_component=0,
     ),
-    PartSpec(
-        name="Rigid_Foot",
-        stl_stem="Rigid_Feet_Plate_4x",
-        extruder=1,
-        plate=1,
-        positions=((212.0, 201.0), (232.0, 201.0), (212.0, 224.0), (232.0, 224.0)),
-        split_component=0,
-    ),
-    PartSpec(
-        name="Standoff_20mm",
-        stl_stem="Standoffs_20mm_Plate_4x",
-        extruder=2,
-        plate=1,
-        positions=(
-            (136.0, 129.0),
-            (160.0, 129.0),
-            (184.0, 129.0),
-            (208.0, 129.0),
-            (232.0, 129.0),
-            (136.0, 153.0),
-        ),
-        brim_type="outer_only",
-        brim_width=8.0,
-        brim_object_gap=0.10,
-        wall_loops=3,
-        slow_pin_z_range=(19.80, 26.10),
-        split_component=0,
-    ),
-    PartSpec(
-        name="Standoff_15mm",
-        stl_stem="Standoffs_15mm_Plate_4x",
-        extruder=2,
-        plate=1,
-        positions=(
-            (160.0, 153.0),
-            (184.0, 153.0),
-            (208.0, 153.0),
-            (232.0, 153.0),
-            (136.0, 177.0),
-            (160.0, 177.0),
-        ),
-        brim_type="outer_only",
-        brim_width=8.0,
-        brim_object_gap=0.10,
-        wall_loops=3,
-        slow_pin_z_range=(14.80, 21.20),
-        split_component=0,
-    ),
-    PartSpec(
-        name="Locking_Plug",
-        stl_stem="Locking_Plugs_Plate_4x",
-        extruder=2,
-        plate=1,
-        positions=(
-            (184.0, 177.0),
-            (208.0, 177.0),
-            (232.0, 177.0),
-            (136.0, 201.0),
-            (160.0, 201.0),
-            (184.0, 201.0),
-        ),
-        brim_type="outer_only",
-        brim_width=8.0,
-        brim_object_gap=0.10,
-        wall_loops=3,
-        slow_pin_z_range=(2.00, 8.20),
-        split_component=0,
-    ),
+    # Plate 3 — 95A TPU Flexible Feet
     PartSpec(
         name="TPU_Foot",
         stl_stem="TPU_Feet_Plate_4x",
         extruder=3,
-        plate=2,
+        plate=3,
         positions=((117.0, 117.0), (139.0, 117.0), (117.0, 139.0), (139.0, 139.0)),
         tpu_slow_speed=25,
         split_component=0,
@@ -274,6 +272,8 @@ def _rotate_verts(
         return vertices
     if rotation == "rot_z90":
         return [(y, -x, z) for x, y, z in vertices]
+    if rotation == "rot_x180":
+        return [(x, -y, -z) for x, y, z in vertices]
     if rotation == "rot_ymin_to_zmin":
         return [(z, x, y) for x, y, z in vertices]
     if rotation == "rot_ymax_to_zmin":
@@ -354,6 +354,7 @@ def _spec_brim(spec: PartSpec, mode: str) -> tuple[str, float, float | None]:
         "Enclosure_Lid": "shell",
         "Dovetail_Key_Bayonet": "d1_key",
         "Dovetail_Bayonet_CamPin": "d1_cam_pin",
+        "Rigid_Foot": "tpu_foot",
         "Standoff_20mm": "s2_standoff",
         "Standoff_15mm": "s2_standoff",
         "Locking_Plug": "s2_locking_plug",
@@ -410,8 +411,7 @@ def _load_meshes(stl_dir: Path) -> dict[str, MeshData]:
 
 def _verify_plate_layout(meshes: dict[str, MeshData], mode: str = "pla") -> None:
     """Assert zero 2D overlaps (including brims + margin) and safe X1C bed bounds."""
-    plate1_boxes: list[tuple[str, float, float, float, float]] = []
-    plate2_boxes: list[tuple[str, float, float, float, float]] = []
+    plate_boxes: dict[int, list[tuple[str, float, float, float, float]]] = {1: [], 2: [], 3: []}
     for spec in PART_SPECS:
         mesh = meshes[spec.name]
         bt, bw, _ = _spec_brim(spec, mode)
@@ -421,32 +421,21 @@ def _verify_plate_layout(meshes: dict[str, MeshData], mode: str = "pla") -> None
             x1 = cx + mesh.dx / 2.0 + pad
             y0 = cy - mesh.dy / 2.0 - pad
             y1 = cy + mesh.dy / 2.0 + pad
-            if spec.plate == 1:
-                assert x0 >= SAFE_X_MIN and x1 <= SAFE_X_MAX, (
-                    f"{spec.name}[{idx}] X=[{x0:.2f}, {x1:.2f}] outside [{SAFE_X_MIN}, {SAFE_X_MAX}]"
+            assert x0 >= SAFE_X_MIN and x1 <= SAFE_X_MAX, (
+                f"P{spec.plate} {spec.name}[{idx}] X=[{x0:.2f}, {x1:.2f}] outside [{SAFE_X_MIN}, {SAFE_X_MAX}]"
+            )
+            assert y0 >= SAFE_Y_MIN and y1 <= SAFE_Y_MAX, (
+                f"P{spec.plate} {spec.name}[{idx}] Y=[{y0:.2f}, {y1:.2f}] outside [{SAFE_Y_MIN}, {SAFE_Y_MAX}]"
+            )
+            assert not (x0 < 18.0 and y0 < 28.0), f"{spec.name}[{idx}] enters X1C cutter zone"
+            for other, ox0, ox1, oy0, oy1 in plate_boxes[spec.plate]:
+                overlap_x = min(x1, ox1) - max(x0, ox0)
+                overlap_y = min(y1, oy1) - max(y0, oy0)
+                assert overlap_x <= -MIN_PART_GAP_MM or overlap_y <= -MIN_PART_GAP_MM, (
+                    f"Plate {spec.plate} insufficient clearance ({overlap_x:.2f} x {overlap_y:.2f} mm) between "
+                    f"{spec.name}[{idx}] and {other}"
                 )
-                assert y0 >= SAFE_Y_MIN and y1 <= SAFE_Y_MAX, (
-                    f"{spec.name}[{idx}] Y=[{y0:.2f}, {y1:.2f}] outside [{SAFE_Y_MIN}, {SAFE_Y_MAX}]"
-                )
-                assert not (x0 < 18.0 and y0 < 28.0), f"{spec.name}[{idx}] enters X1C cutter zone"
-                for other, ox0, ox1, oy0, oy1 in plate1_boxes:
-                    overlap_x = min(x1, ox1) - max(x0, ox0)
-                    overlap_y = min(y1, oy1) - max(y0, oy0)
-                    assert overlap_x <= -MIN_PART_GAP_MM or overlap_y <= -MIN_PART_GAP_MM, (
-                        f"Plate 1 insufficient clearance ({overlap_x:.2f} x {overlap_y:.2f} mm) between "
-                        f"{spec.name}[{idx}] and {other}"
-                    )
-                plate1_boxes.append((f"{spec.name}[{idx}]", x0, x1, y0, y1))
-            else:
-                assert x0 >= 10.0 and x1 <= PLATE_SIZE_MM - 10.0
-                assert y0 >= 10.0 and y1 <= PLATE_SIZE_MM - 10.0
-                for other, ox0, ox1, oy0, oy1 in plate2_boxes:
-                    overlap_x = min(x1, ox1) - max(x0, ox0)
-                    overlap_y = min(y1, oy1) - max(y0, oy0)
-                    assert overlap_x <= -MIN_PART_GAP_MM or overlap_y <= -MIN_PART_GAP_MM, (
-                        f"Plate 2 overlap between {spec.name}[{idx}] and {other}"
-                    )
-                plate2_boxes.append((f"{spec.name}[{idx}]", x0, x1, y0, y1))
+            plate_boxes[spec.plate].append((f"{spec.name}[{idx}]", x0, x1, y0, y1))
 
 
 def _encode_png(width: int, height: int, rgb_buf: bytearray) -> bytes:
@@ -615,11 +604,11 @@ def _root_model_xml(title: str, meshes: dict[str, MeshData]) -> str:
         wrap_id = 2 * obj_index
         mesh = meshes[spec.name]
         z_center = mesh.dz / 2.0
-        x_offset = PLATE2_WORLD_X_OFFSET if spec.plate == 2 else 0.0
+        x_offset, y_offset = plate_world_origin(spec.plate, PLATE_SIZE_MM, total_plates=3)
         for inst_idx, (cx, cy) in enumerate(spec.positions):
             lines.append(
                 f'  <item objectid="{wrap_id}" p:UUID="{_det_uuid(f"item.{obj_index}.{inst_idx}")}" '
-                f'transform="1 0 0 0 1 0 0 0 1 {cx + x_offset:.6f} {cy:.6f} {z_center:.6f}" printable="1"/>'
+                f'transform="1 0 0 0 1 0 0 0 1 {cx + x_offset:.6f} {cy + y_offset:.6f} {z_center:.6f}" printable="1"/>'
             )
     lines.extend([" </build>", "</model>", ""])
     return "\n".join(lines)
@@ -687,7 +676,11 @@ def _model_settings_xml(plate1_name: str, meshes: dict[str, MeshData], mode: str
         ])
 
     identify_id = 100
-    for plate_id, plate_name in ((1, plate1_name), (2, "Flexible Feet (95A TPU)")):
+    for plate_id, plate_name in (
+        (1, f"{plate1_name} - Shells"),
+        (2, f"{plate1_name} - S2 Collets, D1 Keys and Cam Pins"),
+        (3, "Flexible Feet (95A TPU)"),
+    ):
         lines.extend([
             "  <plate>",
             f'    <metadata key="plater_id" value="{plate_id}"/>',
@@ -821,7 +814,6 @@ def _rebuild_3mf(
         "_rels/.rels",
         "Metadata/project_settings.config",
         "Metadata/slice_info.config",
-        "Metadata/filament_sequence.json",
     )
     with zipfile.ZipFile(dest_path, "r") as zin:
         preserved = {name: zin.read(name) for name in preserved_files}
@@ -829,12 +821,26 @@ def _rebuild_3mf(
         preserved["Metadata/project_settings.config"] = patch_engineering_project_settings(
             preserved["Metadata/project_settings.config"], polymer=mode, preserve_tpu_slot=True
         )
+    else:
+        preserved["Metadata/project_settings.config"] = enforce_solid_walls_project_settings(
+            preserved["Metadata/project_settings.config"]
+        )
+
+    fil_seq = json.dumps({
+        f"plate_{pid}": {
+            "nozzle_sequence": [0],
+            "optimal_assignment": [0, 0, 0],
+            "sequence": sorted({spec.extruder for spec in PART_SPECS if spec.plate == pid}),
+        }
+        for pid in (1, 2, 3)
+    }, separators=(",", ":"))
 
     tmp_path = dest_path.with_suffix(".3mf.tmp")
     with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
         for name, data in preserved.items():
             zout.writestr(name, data)
 
+        zout.writestr("Metadata/filament_sequence.json", fil_seq)
         zout.writestr("3D/_rels/3dmodel.model.rels", _model_rels_xml(len(PART_SPECS)))
         zout.writestr("3D/3dmodel.model", _root_model_xml(title, meshes))
 
@@ -844,8 +850,8 @@ def _rebuild_3mf(
         zout.writestr("Metadata/model_settings.config", _model_settings_xml(plate1_name, meshes, mode=mode))
         zout.writestr("Metadata/layer_config_ranges.xml", _layer_config_ranges_xml())
         zout.writestr("Metadata/cut_information.xml", _cut_information_xml(len(PART_SPECS)))
-        zout.writestr("Metadata/plate_1.json", _plate_json(1, meshes))
-        zout.writestr("Metadata/plate_2.json", _plate_json(2, meshes))
+        for pid in (1, 2, 3):
+            zout.writestr(f"Metadata/plate_{pid}.json", _plate_json(pid, meshes))
 
         for name, png_bytes in thumbs.items():
             zout.writestr(name, png_bytes)
@@ -860,24 +866,32 @@ def main() -> int:
     for filename, title, plate1_name in TARGET_3MFS:
         mode = "asa" if "Engineering" in filename else "pla"
         _verify_plate_layout(meshes, mode=mode)
-        p1_512 = _render_plate_png(1, 512, meshes, mode=mode)
-        p1_128 = _render_plate_png(1, 128, meshes, mode=mode)
-        p2_512 = _render_plate_png(2, 512, meshes, mode=mode)
-        p2_128 = _render_plate_png(2, 128, meshes, mode=mode)
-        thumbs = {
-            "Metadata/plate_1.png": p1_512,
-            "Metadata/plate_1_small.png": p1_128,
-            "Metadata/plate_no_light_1.png": p1_512,
-            "Metadata/top_1.png": p1_512,
-            "Metadata/pick_1.png": p1_128,
-            "Metadata/plate_2.png": p2_512,
-            "Metadata/plate_2_small.png": p2_128,
-            "Metadata/plate_no_light_2.png": p2_512,
-            "Metadata/top_2.png": p2_512,
-            "Metadata/pick_2.png": p2_128,
-        }
+        thumbs: dict[str, bytes] = {}
+        for pid in (1, 2, 3):
+            p_512 = _render_plate_png(pid, 512, meshes, mode=mode)
+            p_128 = _render_plate_png(pid, 128, meshes, mode=mode)
+            thumbs[f"Metadata/plate_{pid}.png"] = p_512
+            thumbs[f"Metadata/plate_{pid}_small.png"] = p_128
+            thumbs[f"Metadata/plate_no_light_{pid}.png"] = p_512
+            thumbs[f"Metadata/top_{pid}.png"] = p_512
+            thumbs[f"Metadata/pick_{pid}.png"] = p_128
         dest = proj_dir / filename
         _rebuild_3mf(dest, title, plate1_name, meshes, thumbs, mode=mode)
+        if mode == "pla":
+            role_map = {
+                "Enclosure_Base": "shell",
+                "Enclosure_Mid": "shell",
+                "Enclosure_Lid": "shell",
+                "Dovetail_Key_Bayonet": "d1_key",
+                "Dovetail_Bayonet_CamPin": "d1_cam_pin",
+                "Rigid_Foot": "tpu_foot",
+                "Standoff_20mm": "s2_standoff",
+                "Standoff_15mm": "s2_standoff",
+                "Locking_Plug": "s2_locking_plug",
+                "TPU_Foot": "tpu_foot",
+            }
+            res = patch_3mf_pla_engineering_plate(dest, dest, role_map=role_map)
+            print(f"  PLA Eng Plate patched: brim_ears={res['brim_ears_objects']} min_y={res['min_y_with_brim_mm']} notices={res['notices']}")
         print(f"Updated 3MF: {dest.name} ({dest.stat().st_size} bytes)")
     return 0
 
